@@ -96,8 +96,8 @@ console.log('— F · the timer');
 }
 
 console.log('— G · the reader\'s own time');
-{ process.env.TZ = 'America/Anchorage'; const { d } = open('live'); const note = txt(cardOf(d, /Suspend Terra/).querySelector('.ac-cdn'));
-  ok('in Alaska the note adds the local time: "… 19:32 UTC · Wed 10:32 AM your time"', /^ends Wed 2 Dec · 19:32 UTC · Wed,? 10:32\s?AM your time$/.test(note), note);
+{ process.env.TZ = 'Asia/Tokyo'; const { d } = open('live'); const note = txt(cardOf(d, /Suspend Terra/).querySelector('.ac-cdn'));   // nine hours ahead: the reader's day is already Thursday
+  ok('on a Tokyo clock the note adds the local time, with its own weekday: "… Wed 2 Dec · 19:32 UTC · Thu 4:32 AM your time"', /^ends Wed 2 Dec · 19:32 UTC · Thu,? 4:32\s?AM your time$/.test(note), note);
   process.env.TZ = 'UTC'; }
 
 if (process.env.CORPUS) {
