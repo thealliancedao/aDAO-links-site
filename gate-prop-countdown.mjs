@@ -34,7 +34,7 @@ const txt = (el) => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
 
 console.log('— A · the row as drawn');
 { const { w, d } = open('live');
-  ok('lib 2.6.0', w.AlertCenter.VERSION === '2.6.0', w.AlertCenter.VERSION);
+  ok('lib 2.6.1', w.AlertCenter.VERSION === '2.6.1', w.AlertCenter.VERSION);
   const page = fs.readFileSync('index.html', 'utf8'); ok('index.html loads this version of the lib', page.includes(`/lib/alert-center.js?v=${w.AlertCenter.VERSION}"`), (page.match(/alert-center\.js\?v=[\d.]+/) || [])[0]);
   const c = cardOf(d, /Suspend Terra Alliance Rewards/), cd = c && c.querySelector('.ac-cd'), row = cd && cd.closest('.row');
   ok('the Terra #4858 card has one countdown, in a row of its own labelled "Closes in"', !!cd && c.querySelectorAll('.ac-cd').length === 1 && txt(row.querySelector('.lab')) === 'Closes in', c && txt(c).slice(0, 200));

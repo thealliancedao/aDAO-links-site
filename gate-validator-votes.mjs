@@ -58,7 +58,7 @@ console.log('— C on the proposal card —');
     { dao: 'Terra (LUNA)', id: 77, kind: 'x-gov', title: 'Raise deposits', status: 'open', live: true, pending: false, endIso: new Date(now + 6 * D).toISOString(), yesPct: 29, noPct: 25, turnoutPct: 12, quorumPct: 30, thresholdPct: 50, link: '#' },
     { dao: 'aDAO', id: 40, title: 'A DAO prop', status: 'open', live: true, pending: false, endIso: new Date(now + 2 * D).toISOString(), yesPct: 60, noPct: 0, turnoutPct: 20, link: '#' },
     { dao: 'Terra (LUNA)', id: 76, kind: 'x-gov', title: 'Closed, copy kept', status: 'passed', live: false, pending: false, endIso: new Date(now - 1 * D).toISOString(), yesPct: 90, turnoutPct: 50, link: '#', validatorVotes: { list: [] } }];
-  const w = mk(); ok('alert-center 2.6.0 loads', w.AlertCenter.VERSION === '2.6.0', w.AlertCenter.VERSION);
+  const w = mk(); ok('alert-center 2.6.1 loads', w.AlertCenter.VERSION === '2.6.1', w.AlertCenter.VERSION);
   const R = w.AlertCenter.build({ now, alertsDoc: { alerts: [] }, lpPools: [], props: { cards, isOpen: (c) => !!(c.live || c.pending) }, items: [] }, {}); const calls = [];
   w.AlertCenter.openFull(R, { openTile: 'props', openCounter: 'live', validatorVotes: (card, el) => { calls.push([card.dao, card.id]); el.innerHTML = '<b data-filled>filled for ' + card.id + '</b>'; return Promise.resolve(); } });
   const secs = [...w.document.querySelectorAll('details.ac-vv')]; ok('the chain-governance card has the section "Validators — who has voted, and how"; a DAO\'s card does not', secs.length === 1 && secs[0].dataset.vvKey === 'Terra (LUNA)#77' && /Validators — who has voted, and how/.test(secs[0].querySelector('summary').textContent), secs.map((s) => s.dataset.vvKey));
