@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // gate-validator-votes.mjs — lib/validator-votes.js (how each validator voted on a chain governance proposal) and its place on a
-// proposal card (lib/alert-center.js 2.5.0). A — the read, on a made-up chain in the chain's own answer shapes (or on a REAL probe:
+// proposal card (lib/alert-center.js 2.5.0 and later). A — the read, on a made-up chain in the chain's own answer shapes (or on a REAL probe:
 // PROBE=<docs/fixtures/…/gov-validator-votes-probe.json> replays the node's own answers); B — the drawing; C — the card.
 // Run from the repo root: node gate-validator-votes.mjs
 import { JSDOM } from 'jsdom'; import fs from 'fs'; import { createRequire } from 'module';
@@ -58,7 +58,7 @@ console.log('— C on the proposal card —');
     { dao: 'Terra (LUNA)', id: 77, kind: 'x-gov', title: 'Raise deposits', status: 'open', live: true, pending: false, endIso: new Date(now + 6 * D).toISOString(), yesPct: 29, noPct: 25, turnoutPct: 12, quorumPct: 30, thresholdPct: 50, link: '#' },
     { dao: 'aDAO', id: 40, title: 'A DAO prop', status: 'open', live: true, pending: false, endIso: new Date(now + 2 * D).toISOString(), yesPct: 60, noPct: 0, turnoutPct: 20, link: '#' },
     { dao: 'Terra (LUNA)', id: 76, kind: 'x-gov', title: 'Closed, copy kept', status: 'passed', live: false, pending: false, endIso: new Date(now - 1 * D).toISOString(), yesPct: 90, turnoutPct: 50, link: '#', validatorVotes: { list: [] } }];
-  const w = mk(); ok('alert-center 2.5.0 loads', w.AlertCenter.VERSION === '2.5.0', w.AlertCenter.VERSION);
+  const w = mk(); ok('alert-center 2.6.0 loads', w.AlertCenter.VERSION === '2.6.0', w.AlertCenter.VERSION);
   const R = w.AlertCenter.build({ now, alertsDoc: { alerts: [] }, lpPools: [], props: { cards, isOpen: (c) => !!(c.live || c.pending) }, items: [] }, {}); const calls = [];
   w.AlertCenter.openFull(R, { openTile: 'props', openCounter: 'live', validatorVotes: (card, el) => { calls.push([card.dao, card.id]); el.innerHTML = '<b data-filled>filled for ' + card.id + '</b>'; return Promise.resolve(); } });
   const secs = [...w.document.querySelectorAll('details.ac-vv')]; ok('the chain-governance card has the section "Validators — who has voted, and how"; a DAO\'s card does not', secs.length === 1 && secs[0].dataset.vvKey === 'Terra (LUNA)#77' && /Validators — who has voted, and how/.test(secs[0].querySelector('summary').textContent), secs.map((s) => s.dataset.vvKey));
@@ -70,7 +70,7 @@ console.log('— C on the proposal card —');
   w2.AlertCenter.openFull(R2, { openTile: 'props', openCounter: 'live', validatorVotes: () => { n++; return n === 1 ? Promise.reject(new Error('down')) : Promise.resolve(); } }); const s2 = w2.document.querySelector('details.ac-vv'); s2.open = true; s2.dispatchEvent(new w2.Event('toggle')); await new Promise((r) => setTimeout(r, 20));
   ok('a loader that fails leaves a plain line, and opening again tries again', /could not be read right now/.test(s2.textContent) && (s2.open = false, s2.dispatchEvent(new w2.Event('toggle')), s2.open = true, s2.dispatchEvent(new w2.Event('toggle')), n === 2));
   const w3 = mk(); w3.AlertCenter.openFull(w3.AlertCenter.build({ now, alertsDoc: { alerts: [] }, lpPools: [], props: { cards, isOpen: (c) => !!(c.live || c.pending) }, items: [] }, {}), { openTile: 'props', openCounter: 'live' }); ok('a page that gives no loader gets no section', !w3.document.querySelector('details.ac-vv'));
-  const idx = fs.readFileSync('index.html', 'utf8'); ok('the home page loads the lib, hands the card to it, reads two public nodes, and carries the capture\'s copy onto chain-governance cards only', /lib\/validator-votes\.js\?v=1\.0\.0/.test(idx) && /lib\/alert-center\.js\?v=2\.5\.0/.test(idx) && /window\.ValidatorVotes\.fill\(card, el, \{ getJson:/.test(idx) && /terra-lcd\.publicnode\.com', 'https:\/\/phoenix-lcd\.terra\.dev/.test(idx) && (idx.match(/p\.governanceKind === 'x-gov'/g) || []).length === 2 && /validatorVotes,\n\s+propHtml:/.test(idx)); }
+  const idx = fs.readFileSync('index.html', 'utf8'); ok('the home page loads the lib, hands the card to it, reads two public nodes, and carries the capture\'s copy onto chain-governance cards only', /lib\/validator-votes\.js\?v=1\.0\.0/.test(idx) && idx.includes('lib/alert-center.js?v=' + mk().AlertCenter.VERSION + '"') && /window\.ValidatorVotes\.fill\(card, el, \{ getJson:/.test(idx) && /terra-lcd\.publicnode\.com', 'https:\/\/phoenix-lcd\.terra\.dev/.test(idx) && (idx.match(/p\.governanceKind === 'x-gov'/g) || []).length === 2 && /validatorVotes,\n\s+propHtml:/.test(idx)); }
 
 if (process.env.PROBE) { console.log('— D the real thing: the probe of a public node (docs/fixtures/2026-11-27/gov-validator-votes-probe.json) —');
   const P = JSON.parse(fs.readFileSync(process.env.PROBE, 'utf8')); const rs = P.proposals.map((p) => p.result);
