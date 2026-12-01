@@ -7,14 +7,14 @@ import { JSDOM } from 'jsdom'; import fs from 'fs'; import path from 'path'; imp
 const CORE = process.env.TLA_CORE_DIR, EHF = process.env.EPOCH_HISTORY; if (!CORE || !EHF) { console.error('TLA_CORE_DIR and EPOCH_HISTORY required'); process.exit(1); }
 const here = path.dirname(new URL(import.meta.url).pathname); let PASS = 0, FAIL = 0; const check = (n, ok, x) => { if (ok) { PASS++; console.log('  ✓ ' + n); } else { FAIL++; console.log('  ✗ ' + n + (x !== undefined ? '  ← ' + JSON.stringify(x).slice(0, 500) : '')); } };
 const EH = JSON.parse(fs.readFileSync(EHF, 'utf8')); const html = fs.readFileSync(path.join(here, 'tla-stats.html'), 'utf8').replace(/<script[^>]*src=[^>]*><\/script>/g, '');
-async function page(ehDoc) { const read = (rel) => { if (rel === 'member-data/tla-snapshot/epoch-history.json') return Buffer.from(JSON.stringify(ehDoc)); const p = path.join(CORE, rel); return fs.existsSync(p) ? fs.readFileSync(p) : null; }; const errs = [];
+async function page(ehDoc, o = {}) { let ehAsked = 0; const read = (rel) => { if (rel === 'member-data/tla-snapshot/epoch-history.json') return Buffer.from(JSON.stringify(ehDoc)); const p = path.join(CORE, rel); return fs.existsSync(p) ? fs.readFileSync(p) : null; }; const errs = [];
   const dom = new JSDOM(html, { url: 'https://theadao.com/tla-stats.html', runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(w) {
     w.SiteHeader = { mount() {}, subnav() { return { querySelectorAll: () => [] }; }, tlaTabs: realHeader().tlaTabs }; w.SiteFooter = { mount() {} }; w.AddressPicker = undefined;
     w.Chart = class { constructor(ctx, cfg) { this.data = cfg.data; this.options = cfg.options; w.__chart = this; } update() {} destroy() {} }; w.HTMLCanvasElement.prototype.getContext = () => ({ canvas: {}, createLinearGradient: () => ({ addColorStop() {} }), fillRect() {}, clearRect() {}, measureText: () => ({ width: 0 }) });
     w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); w.scrollTo = () => {}; w.IntersectionObserver = class { observe() {} disconnect() {} unobserve() {} }; w.console.log = () => {}; w.console.warn = () => {}; w.console.error = () => {}; w.addEventListener('error', (e) => errs.push(String(e.message)));
-    w.fetch = async (u) => { const clean = String(u).split('?')[0]; const m = /tla-core\/main\/(.+)$/.exec(clean); const nope = { ok: false, status: 404, json: async () => { throw new Error('404'); }, text: async () => '' }; if (m) { const b = read(m[1]); if (b == null) return nope; const t = b.toString('utf8'); return { ok: true, status: 200, json: async () => JSON.parse(t), text: async () => t, arrayBuffer: async () => b }; } return nope; }; } });
-  const w = dom.window; for (let i = 0; i < 600; i++) { await new Promise((r) => setTimeout(r, 50)); try { if (w.eval('typeof store !== "undefined" && store.data && Array.isArray(store.epochHistory) && store.epochHistory.length > 0')) break; } catch (e) { /* not yet */ } }
-  return { w, d: w.document, errs, ev: (s) => w.eval(s) }; }
+    w.fetch = async (u) => { const clean = String(u).split('?')[0]; const m = /tla-core\/main\/(.+)$/.exec(clean); const nope = { ok: false, status: 404, json: async () => { throw new Error('404'); }, text: async () => '' }; if (m) { if (m[1] === 'member-data/tla-snapshot/epoch-history.json') { ehAsked++; if (o.delay) await new Promise((r) => setTimeout(r, o.delay)); if (o.failFirst && ehAsked <= o.failFirst) return nope; } const b = read(m[1]); if (b == null) return nope; const t = b.toString('utf8'); return { ok: true, status: 200, json: async () => JSON.parse(t), text: async () => t, arrayBuffer: async () => b }; } return nope; }; } });
+  const w = dom.window; for (let i = 0; i < 600; i++) { await new Promise((r) => setTimeout(r, 50)); try { if (w.eval(o.early ? 'typeof store !== "undefined" && !!store.data' : 'typeof store !== "undefined" && store.data && Array.isArray(store.epochHistory) && store.epochHistory.length > 0')) break; } catch (e) { /* not yet */ } }
+  return { w, d: w.document, errs, ev: (s) => w.eval(s), asked: () => ehAsked }; }
 const usd = (v) => (v < 0 ? '−' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US'); const pct = (p) => (p > 0 ? '+' : '') + p.toFixed(1) + '%';
 
 console.log('— A the file: the parts add up —');
@@ -49,5 +49,19 @@ const P = await page(EH); const T = (el) => (el ? el.textContent.replace(/\s+/g,
 console.log('— C an older file —');
 { const old = JSON.parse(JSON.stringify(EH)); for (const e of old.epochs) { delete e.tvl_split; delete e.price_index; delete e.unvalued_staked; } const O = await page(old); O.ev("showHistoryModal('tla-tvl')"); const cols = [...O.d.querySelectorAll('#history-modal thead th')].filter((t) => !t.classList.contains('hidden'));
   check('on a per-epoch file without the split the TVL popup is as it was: five columns, one line, no error', cols.length === 5 && O.w.__chart.data.datasets.length === 1 && O.errs.length === 0 && O.d.querySelectorAll('#history-table-body tr').length >= E.length - 1, [cols.length, O.errs.slice(0, 1)]); }
+
+console.log('— E T8.19: the popup waits for the past epochs —');
+{ const rowsOf = (X) => X.d.querySelectorAll('#history-table-body tr').length, lead = (X) => T(X.d.getElementById('history-foot-lead')), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const L = await page(EH, { delay: 2500, early: true });   // the per-epoch file arrives 2.5 s after it is asked for; the popup is opened before that
+  check('the page is up before the per-epoch file is in', L.ev('!Array.isArray(store.epochHistory) || store.epochHistory.length === 0') === true);
+  L.ev("showHistoryModal('tla-tvl')"); await wait(4000);
+  check(`opened early, the popup still shows every past epoch (${rowsOf(L)} rows) and the usual footnote`, rowsOf(L) >= E.length - 1 && lead(L) === 'More history will appear as epochs are tracked' && L.errs.length === 0, [rowsOf(L), lead(L), L.errs.slice(0, 1)]);
+  const F = await page(EH, { failFirst: 1, early: true }); await wait(400);   // the first request for the file fails
+  check('a failed first load leaves the page with no past epochs', F.ev('Array.isArray(store.epochHistory) && store.epochHistory.length === 0') === true && F.asked() === 1, F.asked());
+  F.ev("showHistoryModal('tla-tvl')"); await wait(1200);
+  check(`opening the popup asks for the file once more and shows the history (${rowsOf(F)} rows)`, F.asked() === 2 && rowsOf(F) >= E.length - 1 && lead(F) === 'More history will appear as epochs are tracked', [F.asked(), rowsOf(F), lead(F)]);
+  const N = await page(EH, { failFirst: 99, early: true }); await wait(400); N.ev("showHistoryModal('tla-tvl')"); await wait(1200);
+  check('when the file cannot be had, the popup says so — it does not pass one live row off as "more history will appear"', /^Some past epochs could not be loaded just now\./.test(lead(N)) && rowsOf(N) < E.length - 1 && N.errs.length === 0, [lead(N), rowsOf(N)]);
+}
 
 console.log(`\n=== GATE tla-tvl-split: ${PASS} passed, ${FAIL} failed ===`); process.exit(FAIL ? 1 : 0);

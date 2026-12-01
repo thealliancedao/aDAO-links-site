@@ -2882,30 +2882,30 @@ function renderPartnerMembers() {
             ? `<img src="${imgUrl}" data-cid="${ipfsCidOf(imgUrl) || ''}" alt="" class="w-10 h-10 md:w-12 md:h-12 rounded-xl object-cover flex-shrink-0 border-2 border-zinc-700" onerror="if(ipfsNext(this))return;this.outerHTML='<div class=\\'w-10 h-10 md:w-12 md:h-12 rounded-xl ${tier.bg} flex items-center justify-center text-xl md:text-2xl flex-shrink-0\\'>${tier.icon}</div>'">`
             : `<div class="w-10 h-10 md:w-12 md:h-12 rounded-xl ${tier.bg} flex items-center justify-center text-xl md:text-2xl flex-shrink-0">${tier.icon}</div>`;
         const displayName = isValidName(v.name) ? v.name : (window.__catalogHandles && window.__catalogHandles[v.address]) || null;
-        const daoChip = v.inBoth ? '<span class="text-xs px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300">Lion + Pixel</span>' : (v.lionProps > 0 ? '<span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">Lion DAO</span>' : '<span class="text-xs px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300">PixelLions</span>');
-        const otherGrades = view === 'both' ? `<span title="each DAO's own grade">🦁 ${partnerGrade(v, 'lion').toFixed(0)}% · 🎨 ${partnerGrade(v, 'pixel').toFixed(0)}%</span>` : `<span title="the combined Ally grade">🤝 Ally ${partnerGrade(v, 'both').toFixed(0)}%</span>`;
+        const daoChip = v.inBoth ? '<span class="text-xs px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 whitespace-nowrap">Lion + Pixel</span>' : (v.lionProps > 0 ? '<span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 whitespace-nowrap">Lion DAO</span>' : '<span class="text-xs px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 whitespace-nowrap">PixelLions</span>');
+        const otherGrades = view === 'both' ? `<span class="whitespace-nowrap" title="each DAO's own grade">🦁 ${partnerGrade(v, 'lion').toFixed(0)}% · 🎨 ${partnerGrade(v, 'pixel').toFixed(0)}%</span>` : `<span class="whitespace-nowrap" title="the combined Ally grade">🤝 Ally ${partnerGrade(v, 'both').toFixed(0)}%</span>`;
         return `
         <div class="card animate-in hover:border-violet-500/50 transition-all cursor-pointer" style="animation-delay:${i * 0.02}s" onclick="toggleMemberExpand('${memberId}')">
             <div class="p-4">
-                <div class="flex items-center gap-4">
-                    <div class="w-10 text-center flex-shrink-0">${rank <= 3 ? `<span class="text-2xl">${rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉'}</span>` : `<span class="text-lg text-zinc-500 mono">#${rank}</span>`}</div>
+                <div class="flex items-center gap-2 md:gap-4">
+                    <div class="w-7 md:w-10 text-center flex-shrink-0">${rank <= 3 ? `<span class="text-2xl">${rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉'}</span>` : `<span class="text-lg text-zinc-500 mono">#${rank}</span>`}</div>
                     ${profileImg}
                     <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2">
-                            ${displayName ? `<span class="font-bold ${tier.color} truncate">${displayName}</span>` : `<span class="font-bold text-zinc-400 mono text-sm truncate">${v.address}</span>`}
-                            ${title ? `<span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">${title}</span>` : ''}
+                        <div class="flex items-center gap-x-2 gap-y-1 flex-wrap">
+                            ${displayName ? `<span class="font-bold ${tier.color} truncate max-w-full">${displayName}</span>` : `<span class="font-bold text-zinc-400 mono text-sm truncate max-w-full">${shortAddr(v.address)}</span>`}
+                            ${title ? `<span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 whitespace-nowrap">${title}</span>` : ''}
                             ${daoChip}
                         </div>
-                        <div class="flex items-center gap-2 md:gap-3 text-xs text-zinc-500 mt-1">
+                        <div class="flex items-center gap-x-2 gap-y-0.5 md:gap-3 flex-wrap text-xs text-zinc-500 mt-1">
                             ${displayName ? `<span class="mono text-zinc-600 hidden md:inline">${shortAddr(v.address)}</span><span class="hidden md:inline">•</span>` : `<span class="text-zinc-500">Unregistered</span><span>•</span>`}
                             <span>${tier.name}</span><span>•</span>
                             <span>${votesIn}/${totalIn}</span>
-                            ${streak > 0 ? `<span class="text-orange-400">🔥${streak}</span>` : ''}
+                            ${streak > 0 ? `<span class="text-orange-400 whitespace-nowrap">🔥${streak}</span>` : ''}
                             <span>•</span>${otherGrades}
                         </div>
                         <div class="hidden lg:flex items-center gap-0.5 mt-2" title="Last 20 proposals in this view (🦁 Lion DAO · 🎨 Pixel Lions)">${last20}</div>
                     </div>
-                    <div class="text-right flex-shrink-0"><div class="text-xl md:text-2xl font-bold ${tier.color}">${rate.toFixed(1)}%</div><div class="text-[10px] text-zinc-600">${viewLabel}</div></div>
+                    <div class="text-right flex-shrink-0"><div class="text-xl md:text-2xl font-bold ${tier.color} whitespace-nowrap">${rate.toFixed(1)}%</div><div class="hidden sm:block text-[10px] text-zinc-600 whitespace-nowrap">${viewLabel}</div></div>
                     <div class="hidden sm:flex flex-col gap-1 text-xs min-w-[50px] flex-shrink-0">
                         <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-green-500"></div><span class="text-green-400">${yesN}</span></div>
                         <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-yellow-400"></div><span class="text-yellow-300">${noN}</span></div>
@@ -3045,6 +3045,7 @@ function renderAllianceMembers() {
 <div id="site-footer"></div>
 <script src="/lib/cron-registry.js"></script>
 <script src="/lib/site-footer.js"></script>
-<script>SiteFooter.mount({ rev: '1.11', revDate: '2026-09-25', page: 'dao' });   // 1.11 (2026-09-25, owner: "Lions doesn't load"): on Lion DAO the page opens on Lions and the stats cards draw the chosen view once the data lands (not always aDAO). Rev bumped at the 2026-09-26 audit.</script>
+<script>SiteFooter.mount({ rev: '1.12', revDate: '2026-11-30', page: 'dao' });   // 1.12 (2026-11-30, owner, a phone screenshot of Allies → Members): on a phone the ally member rows had no name and their chips and grades were stacked on top of each other — the name was squeezed to nothing by chips that could not wrap. The name line and the detail line now wrap, chips stay whole, an unregistered voter shows a short address, and the small label under the grade is left to wider screens.
+// 1.11 was: (2026-09-25, owner: "Lions doesn't load"): on Lion DAO the page opens on Lions and the stats cards draw the chosen view once the data lands (not always aDAO). Rev bumped at the 2026-09-26 audit.</script>
 </body>
 </html>
