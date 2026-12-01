@@ -60,6 +60,9 @@ console.log('— E T8.19: the popup waits for the past epochs —');
   check('a failed first load leaves the page with no past epochs', F.ev('Array.isArray(store.epochHistory) && store.epochHistory.length === 0') === true && F.asked() === 1, F.asked());
   F.ev("showHistoryModal('tla-tvl')"); await wait(1200);
   check(`opening the popup asks for the file once more and shows the history (${rowsOf(F)} rows)`, F.asked() === 2 && rowsOf(F) >= E.length - 1 && lead(F) === 'More history will appear as epochs are tracked', [F.asked(), rowsOf(F), lead(F)]);
+  { const V = await page(EH); V.ev('store.epochHistory = undefined; store.bandHistory = undefined; store._ehP = null; store._bandP = null; store._distP = null;');   // T8.20: a visit on which nothing else ever asked for the history
+    const before = V.asked(); V.ev("showHistoryModal('tla-tvl')"); await wait(1200);
+    check(`T8.20: on a visit where nothing else asked for the history, the popup asks for it itself (${rowsOf(V)} rows)`, V.asked() === before + 1 && rowsOf(V) >= E.length - 1 && lead(V) === 'More history will appear as epochs are tracked' && V.ev('typeof loadEpochHistory') === 'function', [V.asked() - before, rowsOf(V), lead(V)]); }
   const N = await page(EH, { failFirst: 99, early: true }); await wait(400); N.ev("showHistoryModal('tla-tvl')"); await wait(1200);
   check('when the file cannot be had, the popup says so — it does not pass one live row off as "more history will appear"', /^Some past epochs could not be loaded just now\./.test(lead(N)) && rowsOf(N) < E.length - 1 && N.errs.length === 0, [lead(N), rowsOf(N)]);
 }
