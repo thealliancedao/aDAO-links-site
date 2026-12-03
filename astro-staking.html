@@ -81,7 +81,7 @@
   'use strict';
   // 1.0.0 (2026-12-03, owner: "put whale tracker in tools … along with Fuel, Capa tools" — for ASTRO staking, kept out of TLA Stats
   // because yASTRO is not part of the Liquidity Alliance). Reads tla-core yastro/current.json + history.json (reader yastro 1.0.0).
-  const REV = '1.0.0', REV_DATE = '2026-12-03';
+  const REV = '1.0.1', REV_DATE = '2026-12-03';
   const CORE = 'https://raw.githubusercontent.com/thealliancedao/tla-core/main', EXPLORER = 'https://chainsco.pe/terra2';
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -108,7 +108,7 @@
     const wait = c.config && isFinite(c.config.unbonding_period) ? c.config.unbonding_period / 86400 : null;
     const T = (k, v, s) => '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="s">' + (s || '&nbsp;') + '</div></div>';
     $('as-tiles').innerHTML = [
-      T('Staked', big(staked) + ' ASTRO', p ? usd(staked * p) + ' at ' + '$' + p.toPrecision(3) + ' an ASTRO' : 'no ASTRO price right now'),
+      T('Staked', big(staked) + ' ASTRO', p ? usd(staked * p) + ' at ' + '$' + p.toPrecision(3) + ' an ASTRO' + (S.priceSrc ? ' (' + esc(S.priceSrc) + ')' : '') : 'no ASTRO price right now'),
       T('Unstaking', big(unb) + ' ASTRO', wait != null ? 'released after a ' + fnum(wait, 1) + '-day wait' : ''),
       T('Holders', fnum(c.holders.with_balance), fnum(c.holders.n) + ' accounts listed' + (c.holders.listed ? '' : ' — list incomplete')),
       T('Top 10 hold', c.holders.top10_pct != null ? fnum(c.holders.top10_pct, 1) + '%' : '—', 'of all staked ASTRO'),
@@ -160,7 +160,7 @@
       '<b>The list is complete.</b> The staking contract is itself the yASTRO token and lists its own accounts; each one\'s balance is then asked on the chain.' + (c.holders.listed ? '' : ' <span class="amber">Today\'s listing did not finish — some holders may be missing.</span>'),
       '<b>Rewards waiting and unstakes</b> are asked for the ' + c.top.filter((h) => h.pending_rewards !== undefined).length + ' largest holders only. "Not asked" means exactly that — it is never shown as zero.',
       '<b>An address is not a person.</b> No account is named here. A contract carries only the label the chain itself gives it.',
-      '<b>The rate</b> is today\'s pay to all stakers × 365 ÷ the value of all staked ASTRO. It changes with the ASTRO price (Astroport\'s own price feed) and with what each reward round is funded with.',
+      '<b>The rate</b> is today\'s pay to all stakers × 365 ÷ the value of all staked ASTRO. It changes with the ASTRO price (the site\'s price file — the tile names its source) and with what each reward round is funded with.',
       '<b>History starts 2026-12-03</b>, one reading a day (04:43 UTC). Nothing earlier is collected.',
       'ASTRO staking is <b>not part of the Terra Liquidity Alliance</b>; it is listed under Tools for that reason.',
       'Data: <a style="color:#67e8f9" href="' + CORE + '/yastro/current.json" target="_blank" rel="noopener">yastro/current.json</a> (reader ' + esc(c.version) + ').',
@@ -172,8 +172,10 @@
     const [cur, hi, px] = await Promise.all([getJson(CORE + '/yastro/current.json'), getJson(CORE + '/yastro/history.json'), getJson(CORE + '/network-and-prices/current.json')]);
     if (!cur || !cur.totals || !Array.isArray(cur.top)) { $('as-rows').innerHTML = '<div class="note">The staking record could not be read just now. Nothing is shown rather than something stale — try again in a minute.</div>'; return false; }
     S.cur = cur; S.hist = hi;
-    const a = px && px.token_prices && px.token_prices.ASTRO && px.token_prices.ASTRO.prices && px.token_prices.ASTRO.prices.astroport;
-    S.price = a && isFinite(a.price_usd) && a.price_usd > 0 ? a.price_usd : null;
+    // 1.0.1: the price file's FINAL price for ASTRO (what the rest of the site uses), with the source it names. 1.0.0 read the Astroport
+    // feed directly — on 2026-12-03 the price file itself flagged that feed as stale (twice the final price), so every $ and the rate were ~2× off.
+    const a = px && px.token_prices && px.token_prices.ASTRO;
+    S.price = a && isFinite(a.final_price_usd) && a.final_price_usd > 0 ? a.final_price_usd : null; S.priceSrc = a && typeof a.final_source === 'string' ? a.final_source : null;
     render(); return true;
   }
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-sort]'); if (!b || !S.cur) return; S.sort = b.dataset.sort; document.querySelectorAll('[data-sort]').forEach((x) => x.classList.toggle('on', x === b)); rows(); });
@@ -182,6 +184,6 @@
   load();
 })();
 </script>
-<script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.0.0', revDate: '2026-12-03', page: 'astro-staking' });</script>
+<script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.0.1', revDate: '2026-12-03', page: 'astro-staking' });</script>
 </body>
 </html>

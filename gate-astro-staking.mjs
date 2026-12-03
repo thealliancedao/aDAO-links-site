@@ -16,7 +16,7 @@ async function page(o = {}) { const asked = []; const files = { 'yastro/current.
   const d = w.document, text = (el) => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
   return { w, d, text, asked, $: (id) => d.getElementById(id), all: (s) => [...d.querySelectorAll(s)], click: (el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })) };
 }
-const price = PX.token_prices?.ASTRO?.prices?.astroport?.price_usd, staked = u6(DOC.totals.total_staked);
+const price = PX.token_prices?.ASTRO?.final_price_usd, staked = u6(DOC.totals.total_staked);   // the price file's FINAL price, never one feed read directly
 
 console.log('— A the page and its sources —');
 const A = await page();
@@ -30,6 +30,8 @@ console.log('— B totals, from the record —');
   check('the unstake wait is the contract\'s own setting', t.includes(fnum(DOC.config.unbonding_period / 86400, 1) + '-day wait'));
   check('what it pays a day is the record\'s rate × 86,400 ÷ 10^6; the yearly rate is that × 365 ÷ the staked value', t.includes(fnum(perDay, 2) + ' USDC.inj') && t.includes(fnum(perDay * 365 / (staked * price) * 100, 1) + '% a year'), t);
 }
+{ const flagged = JSON.parse(JSON.stringify(PX)); flagged.token_prices.ASTRO.prices = { astroport: { price_usd: price * 3 } }; const F = await page({ px: flagged });
+  check('a feed that disagrees with the final price changes nothing: the page uses the final price and names its source', F.text(F.$('as-tiles')).includes('$' + fnum(staked * price, 0)) && (!PX.token_prices.ASTRO.final_source || F.text(F.$('as-tiles')).includes(PX.token_prices.ASTRO.final_source))); }
 console.log('— C every holder in the record, largest first —');
 { const rows = A.all('#as-rows details.row');
   check(`one row per holder in the record (${DOC.top.length}), in the record's order`, rows.length === DOC.top.length && rows.every((r, i) => A.text(r.querySelector('summary')).includes(short(DOC.top[i].a))), rows.length);
