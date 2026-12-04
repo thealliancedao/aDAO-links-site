@@ -5,11 +5,11 @@
 // uses the words the site bans (safe / legit / genuine / approved) or gives advice.
 // Usage: APR=<eris-apr current.json> SNAP=<tla-snapshot current.json> node gate-tla-explained.mjs
 import { JSDOM } from 'jsdom'; import fs from 'fs'; import path from 'path';
-const here = path.dirname(new URL(import.meta.url).pathname); const { APR, SNAP } = process.env; if (!APR || !SNAP) { console.error('APR and SNAP required'); process.exit(1); }
-const J = (f) => JSON.parse(fs.readFileSync(f, 'utf8')); const A = J(APR), S = J(SNAP); const html = fs.readFileSync(path.join(here, 'tla-explained.html'), 'utf8');
+const here = path.dirname(new URL(import.meta.url).pathname); const { APR, SNAP, RUNWAY, PRICES } = process.env; if (!APR || !SNAP) { console.error('APR and SNAP required (RUNWAY, PRICES optional)'); process.exit(1); }
+const J = (f) => JSON.parse(fs.readFileSync(f, 'utf8')); const A = J(APR), S = J(SNAP), RW = RUNWAY ? J(RUNWAY) : null, PX = PRICES ? J(PRICES) : null; const html = fs.readFileSync(path.join(here, 'tla-explained.html'), 'utf8');
 let PASS = 0, FAIL = 0; const check = (n, ok, x) => { if (ok) { PASS++; console.log('  ✓ ' + n); } else { FAIL++; console.log('  ✗ ' + n + (x !== undefined ? '  ← ' + JSON.stringify(x).slice(0, 300) : '')); } };
 const fnum = (n, d = 0) => Number(n).toLocaleString('en-US', { maximumFractionDigits: d });
-async function page(o = {}) { const asked = []; const files = { 'dex-data/eris-apr/current.json': o.apr === undefined ? A : o.apr, 'member-data/tla-snapshot/current.json': o.snap === undefined ? S : o.snap };
+async function page(o = {}) { const asked = []; const files = { 'dex-data/eris-apr/current.json': o.apr === undefined ? A : o.apr, 'member-data/tla-snapshot/current.json': o.snap === undefined ? S : o.snap, 'tla-voting/bribe-state/runway.json': o.run === undefined ? RW : o.run, 'network-and-prices/current.json': o.px === undefined ? PX : o.px };
   const fetchStub = async (u) => { const url = String(u).split('?')[0]; asked.push(url); const k = Object.keys(files).find((f) => url.endsWith('/tla-core/main/' + f)); const v = k ? files[k] : null; return v ? { ok: true, json: async () => v } : { ok: false, json: async () => null }; };
   const dom = new JSDOM(html.replace(/<script[^>]*src=[^>]*><\/script>/g, '').replace(/<link[^>]*>/g, ''), { url: 'https://theadao.com/tla-explained.html' + (o.hash || ''), runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(w) { w.SiteHeader = { mount(x) { w.__header = x; } }; w.SiteFooter = { mount(x) { w.__footer = x; } }; w.fetch = fetchStub; w.__errors = []; w.addEventListener('error', (e) => w.__errors.push(String(e.message))); w.HTMLElement.prototype.scrollTo = function () {}; w.scrollTo = () => {}; } });
   const w = dom.window; for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 10));
@@ -18,7 +18,7 @@ async function page(o = {}) { const asked = []; const files = { 'dex-data/eris-a
 
 console.log('— A the page, its steps, its sources —');
 const P = await page(); const X = P.w.__tlaExplained;
-check('no page error; it reads eris-apr and tla-snapshot from tla-core and nothing else', P.w.__errors.length === 0 && P.asked.length === 2 && P.asked.every((u) => /raw\.githubusercontent\.com\/thealliancedao\/tla-core\/main\//.test(u)), [P.w.__errors, P.asked]);
+check('no page error; it reads eris-apr, tla-snapshot, the bribe runway and the price file from tla-core and nothing else', P.w.__errors.length === 0 && P.asked.length === 4 && P.asked.every((u) => /raw\.githubusercontent\.com\/thealliancedao\/tla-core\/main\//.test(u)), [P.w.__errors, P.asked]);
 check('footer carries the rev and the TLA changelog key', P.w.__footer && P.w.__footer.rev === X.REV && P.w.__footer.page === 'tla-explained');
 const want = ['what', 'yield', 'amp', 'take', 'risk', 'lock', 'bribe', 'eco'];
 check('eight steps in the owner\'s order: what · yield · amplified · take rate · risks · locks · bribes · the projects', X.STEPS.map((s) => s.id).join(',') === want.join(','), X.STEPS.map((s) => s.id));
@@ -55,9 +55,13 @@ check('take rate and Eris cut are the file\'s, not typed', chip('take_rate').inc
 check('total voting power = the lock contract\'s total (fixed + boost), in millions', chip('total_vp').includes(fnum(S.totals.system_voting_power.vp_human / 1e6, 1) + 'M'), chip('total_vp'));
 check('pools off the reward list = pools with votes − pools on the list', chip('inactive').includes(`${S.totals.voted_pools_count - S.totals.active_pools_count} of ${S.totals.voted_pools_count}`), chip('inactive'));
 check('the epoch chip names the epoch', chip('epoch').includes('#' + S.epoch.currentEpoch), chip('epoch'));
+const wk = Object.values(g).reduce((t, x) => t + Number(x.rewards_per_epoch_luna), 0), lp = A.meta.luna_price_used_usd;
+check('to pools this week = the gauges\' rewards per epoch, with its USD at the file\'s LUNA price', chip('tla_luna_epoch').includes(fnum(wk / 1e3, 0) + 'k LUNA') && chip('tla_luna_epoch').includes('$' + fnum(wk * lp, 0)), chip('tla_luna_epoch'));
+if (RW && PX) { const byDenom = {}; for (const v of Object.values(PX.token_prices || {})) if (v && v.denom && v.final_price_usd) byDenom[v.denom] = v.final_price_usd; const per = String(RW.current_period); let usd = 0; for (const p of RW.pools) for (const [den, b] of Object.entries(p.by_denom)) { const amt = b.per_period[per]; const price = byDenom[den.split(':').slice(1).join(':')]; if (amt && price != null) usd += Number(amt) / 1e6 * price; }
+  check('bribes this round = the runway\'s pots for the current period, priced from the price file, naming the round', chip('bribes_round').includes('$' + fnum(usd, 0)) && chip('bribes_round').includes('round ' + per), chip('bribes_round')); }
 
 console.log('— C blank beats phantom —');
-const Q = await page({ apr: null, snap: null });
+const Q = await page({ apr: null, snap: null, run: null, px: null });
 check('with nothing readable every chip reads — and the page still shows all eight steps', Q.all('[data-chip]').every((e) => e.textContent.includes('—')) && Q.all('.step').length === 9 && Q.w.__errors.length === 0);
 const R = await page({ apr: { meta: {}, pools: [] } });
 check('a product with no gauges leaves those chips blank, not NaN', !/NaN|undefined|Infinity/.test(R.text(R.d.body)) && R.text(R.d.querySelector('[data-chip="tla_share"]')).includes('—'));

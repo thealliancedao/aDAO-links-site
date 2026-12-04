@@ -103,12 +103,12 @@
 
     <div id="site-footer"></div>
     <script src="/lib/site-footer.js"></script>
-    <script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.1.0', revDate: '2026-12-04', page: 'tla-explained' });</script>
+    <script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.2.0', revDate: '2026-12-04', page: 'tla-explained' });</script>
 
     <script>
     (() => {
         'use strict';
-        const REV = '1.1.0';   // 1.1.0: a narrated clip per step and the full cut on the cover (owner: "something that explains it to people, not something they have to read")
+        const REV = '1.2.0';   // 1.2.0 (owner review): the reward split in numbers, VP counts in full in every bucket, anyone bribes (this round's pots live), the take rate builds a diversified treasury from both sides of the pair; the clips re-cut as motion with today's numbers   // 1.1.0: a narrated clip per step and the full cut on the cover (owner: "something that explains it to people, not something they have to read")
         const CORE = 'https://raw.githubusercontent.com/thealliancedao/tla-core/main/';
         const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const num = (v, d = 0) => (v == null || !isFinite(Number(v))) ? null : Number(v).toLocaleString('en-US', { maximumFractionDigits: d });
@@ -135,7 +135,7 @@
                 ['The vote', 'Each week, lock holders split their votes across pools inside each bucket. A pool earns in proportion to its votes; under 1% of a bucket it earns nothing.'],
                 ['The goal', 'Deep LUNA pairs on Terra\'s own DEXs without printing a new token — and a take rate that builds liquidity the chain owns for good.'],
                 ['Who built it', 'Eris Protocol (ve3 contracts, audited by SCV); the chain pays the rewards; Phoenix Directive funds bribes from its treasury.'],
-              ], chips: ['tla_share', 'tla_luna_year', 'tvl', 'epoch'], more: [['tla-stats.html', 'TLA Stats'], ['tla-docs.html', 'Full docs'], ['https://docs.erisprotocol.com/products/liquidity-hub/', 'Eris docs ↗']] },
+              ], chips: ['tla_share', 'tla_luna_epoch', 'tla_luna_year', 'tvl', 'epoch'], more: [['tla-stats.html', 'TLA Stats'], ['tla-docs.html', 'Full docs'], ['https://docs.erisprotocol.com/products/liquidity-hub/', 'Eris docs ↗']] },
             { id: 'yield', title: 'Where the yield comes from', lead: 'Nothing in TLA is minted out of thin air. An LP earns from two places; a lock holder from two more.',
               fig: FIG.yield, pts: [
                 ['LUNA emissions', 'The chain\'s staking rewards, redirected by the vote. Paid to LPs as LUNA (or ampLUNA / bLUNA when you claim). This is the big number on the Eris page.'],
@@ -153,7 +153,7 @@
             { id: 'take', title: 'The take rate', lead: 'Ten percent a year of what you have staked in TLA leaves your position. It is the price of the emissions, and it is how the chain ends up owning liquidity.',
               fig: FIG.take, pts: [
                 ['What it is', 'A yearly rate on the staked position itself, not on the rewards. 10% a year today on every LP bucket (the live figure is in the strip below).'],
-                ['Where it goes', 'Into chain-owned liquidity managed for the Terra community — pools that stay deep without needing a bribe.'],
+                ['Where it goes', 'It is taken as LP tokens, so it carries both sides of every pair. That builds a treasury the chain owns — not a pile of LUNA but stables, bluechips and project tokens, growing a little every day.'],
                 ['The catch', 'It is charged whether or not your pool is still earning. A deposit parked in a pool that fell off the vote list is slowly eaten — TLA Stats flags these.'],
                 ['Staying ahead', 'Amplified positions compound past it; non-amplified ones stay ahead only if you reinvest the LUNA you claim.'],
               ], chips: ['take_rate', 'inactive'], more: [['tla-stats.html', 'Pools losing to the take rate'], ['tla-docs.html#guide-take-rate', 'Docs: take rate & PoL']] },
@@ -169,6 +169,7 @@
             { id: 'lock', title: 'TLA locks', lead: 'A lock is how you get a vote. Lock LUNA — or a liquid-staking token — and you receive an NFT that carries voting power.',
               fig: FIG.lock, pts: [
                 ['Time is power', 'One week locked = 1× your LUNA as votes; two years = 10×. "Auto-max" keeps a lock at 10× for as long as you leave it on.'],
+                ['One lock, four votes', 'Your full voting power counts in every bucket. Inside each bucket you split it between that bucket\'s pools however you like — it is not divided between buckets.'],
                 ['LSTs count more', 'Voting power counts the LUNA behind the token: an ampLUNA lock is worth its redemption rate in LUNA (2.5 LUNA each as of Dec 2026), so an LST lock votes harder than the same number of LUNA.'],
                 ['What a vote earns', 'Bribes on the pools you vote for, plus a rebase — the staking yield of the assets the system holds, paid back to lockers.'],
                 ['It is an NFT', 'Locks trade. Atrium lists them like any NFT; Boost runs OTC deals for them. A lock changing hands moves its votes with it.'],
@@ -176,10 +177,10 @@
             { id: 'bribe', title: 'Bribes', lead: 'Anyone can put a pot on a pool. The voters who point at that pool share the pot. That is the whole market.',
               fig: FIG.bribe, pts: [
                 ['How a pot pays', 'Your share = pot × your votes ÷ all votes on that pool. A pool must hold at least 1% of its bucket\'s votes to pay at all.'],
-                ['Who bribes', 'Projects that want deep liquidity, DAOs that hold LPs, and Phoenix Directive — the regular briber, funded by the Treasury\'s own alliance rewards.'],
+                ['Who bribes', 'Anyone. Phoenix Directive is the regular briber, DAOs such as Lion DAO bribe for their own pools, projects bribe for liquidity, and individual voters place pots too. The strip below says who put up this round\'s pots.'],
                 ['Who follows', 'Votion\'s vaults hold a large share of all votes and re-vote to whatever pays best, a couple of hours before the close. A pot is a lever on them.'],
                 ['Timing', 'Votes lock at Sunday 23:59 UTC and set next epoch\'s emissions. A pot funded after Votion has cast waits a week.'],
-              ], chips: ['epoch'], more: [['vote-market.html', 'Simulate a bribe'], ['tla-stats.html', 'This week\'s pots'], ['optimizer-watch.html', 'Votion watch']] },
+              ], chips: ['bribes_round', 'tla_usd_epoch', 'epoch'], more: [['vote-market.html', 'Simulate a bribe'], ['tla-stats.html', 'This week\'s pots'], ['optimizer-watch.html', 'Votion watch']] },
             { id: 'eco', title: 'The projects around TLA', lead: 'TLA is a market, and a market has its services. These are the ones the site tracks.',
               eco: [
                 ['Eris Protocol', 'Built TLA (ve3 contracts) and runs ampLUNA, arbLUNA and the amp compounder behind every ampLP.', 'https://www.erisprotocol.com/terra/liquidity-hub', 'assets/images/logo_eris_48.svg'],
@@ -196,14 +197,17 @@
         // ── today's numbers (blank when a product cannot be read; never typed) ──────────────────────────────────────────────
         const live = {};   // chip id → { label, value } ; value null = not read
         const CHIP = {
-            tla_share: ['TLA\'s share of staking rewards', null], tla_luna_year: ['LUNA to pools per year', null], tvl: ['staked in TLA', null], epoch: ['this epoch closes', null],
+            tla_share: ['TLA\'s share of staking rewards', null], tla_luna_epoch: ['to pools this week', null], tla_luna_year: ['per year', null], tla_usd_epoch: ['emissions those votes steer, per week', null], bribes_round: ['bribes on the pools this round', null], tvl: ['staked in TLA', null], epoch: ['this epoch closes', null],
             top_pool: ['best pool right now', null], eris_cut: ['Eris cut on incentives', null], take_rate: ['take rate', null], inactive: ['pools off the reward list', null], total_vp: ['total voting power', null],
         };
         const chipHtml = (ids) => `<div class="today"><div class="t">Today, from the site\'s own data</div><div class="chips">${ids.map(id => { const c = live[id] || {}; const v = c.value; return `<span class="chip ${v == null ? 'wait' : ''}" data-chip="${id}">${esc(CHIP[id][0])} <b>${v == null ? '…' : esc(v)}</b></span>`; }).join('')}</div></div>`;
         async function loadLive() {
             const get = async (p) => { try { const r = await fetch(`${CORE}${p}?t=${Math.floor(Date.now() / 9e5)}`); return r.ok ? await r.json() : null; } catch (e) { return null; } };
-            const [apr, snap] = await Promise.all([get('dex-data/eris-apr/current.json'), get('member-data/tla-snapshot/current.json')]);
-            try { const g = apr && apr.alliance && apr.alliance.per_gauge, m = apr && apr.meta; if (g && m && m.total_reward_weight > 0) { const w = Object.values(g).reduce((t, x) => t + (Number(x.reward_weight) || 0), 0); live.tla_share = { value: num(w / m.total_reward_weight * 100, 1) + '%' }; live.tla_luna_year = { value: num(Object.values(g).reduce((t, x) => t + (Number(x.rewards_per_year_luna) || 0), 0) / 1e6, 1) + 'M LUNA' }; } } catch (e) { }
+            const [apr, snap, run, px] = await Promise.all([get('dex-data/eris-apr/current.json'), get('member-data/tla-snapshot/current.json'), get('tla-voting/bribe-state/runway.json'), get('network-and-prices/current.json')]);
+            try { const g = apr && apr.alliance && apr.alliance.per_gauge, m = apr && apr.meta; if (g && m && m.total_reward_weight > 0) { const w = Object.values(g).reduce((t, x) => t + (Number(x.reward_weight) || 0), 0); live.tla_share = { value: num(w / m.total_reward_weight * 100, 1) + '%' }; const yr = Object.values(g).reduce((t, x) => t + (Number(x.rewards_per_year_luna) || 0), 0), wk = Object.values(g).reduce((t, x) => t + (Number(x.rewards_per_epoch_luna) || 0), 0), lp = Number(m.luna_price_used_usd) || null; live.tla_luna_year = { value: num(yr / 1e6, 1) + 'M LUNA' + (lp ? ' ≈ $' + num(yr * lp / 1e3, 0) + 'k' : '') }; live.tla_luna_epoch = { value: num(wk / 1e3, 0) + 'k LUNA' + (lp ? ' ≈ $' + num(wk * lp, 0) : '') }; if (lp) live.tla_usd_epoch = { value: '≈ $' + num(wk * lp, 0) }; } } catch (e) { }
+            try { const pr = (px && px.token_prices) || {}; const byDenom = {}; for (const v of Object.values(pr)) if (v && v.denom && v.final_price_usd) byDenom[v.denom] = v.final_price_usd; const per = run && run.current_period != null ? String(run.current_period) : null; let usd = 0, miss = 0;
+                for (const p of (run && run.pools) || []) for (const [den, b] of Object.entries(p.by_denom || {})) { const amt = b.per_period && b.per_period[per]; if (!amt) continue; const bare = den.split(':').slice(1).join(':'); const price = byDenom[bare]; if (price == null) { miss++; continue; } usd += Number(amt) / 1e6 * price; }
+                if (per && (usd > 0 || miss === 0)) live.bribes_round = { value: '≈ $' + num(usd, 0) + (miss ? ` priced (${miss} pot${miss === 1 ? '' : 's'} unpriced)` : '') + ' · round ' + per }; } catch (e) { }
             try { const ps = (apr && apr.pools) || []; const best = ps.filter(p => p.eris_apr_pct != null).sort((a, b) => b.eris_apr_pct - a.eris_apr_pct)[0]; if (best) live.top_pool = { value: `${best.pool_name} ${num(best.eris_apr_pct, 0)}% APR (${num(best.incentive_apr_pct, 0)} emissions + ${num(best.trading_apr_pct, 0)} fees − ${num(best.yearly_take_rate_pct, 0)} take)` }; const p0 = ps.find(p => p.yearly_take_rate_pct != null); if (p0) live.take_rate = { value: num(p0.yearly_take_rate_pct, 1) + '% a year' }; const e0 = ps.find(p => p.eris_cut_pct != null); if (e0) live.eris_cut = { value: num(e0.eris_cut_pct, 0) + '%' }; } catch (e) { }
             try { const t = snap && snap.totals; if (t) { if (t.tla_tvl_usd != null) live.tvl = { value: '$' + num(t.tla_tvl_usd, 0) + (t.active_pools_count != null ? ` in ${t.active_pools_count} pools` : '') }; const sv = t.system_voting_power; if (sv && sv.vp_human != null) live.total_vp = { value: num(sv.vp_human / 1e6, 1) + 'M' }; const off = (t.voted_pools_count != null && t.active_pools_count != null) ? t.voted_pools_count - t.active_pools_count : null; if (off != null && off >= 0) live.inactive = { value: `${off} of ${t.voted_pools_count} with votes` }; }
                 const e = snap && snap.epoch; if (e && e.epochEndsAt) { const ms = Date.parse(e.epochEndsAt) - Date.now(); const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5); live.epoch = { value: ms > 0 ? `#${e.currentEpoch} in ${d}d ${h}h` : `#${e.currentEpoch} closing` }; } } catch (e) { }
@@ -215,7 +219,7 @@
         const IL = [['±25%', '0.6%'], ['±50%', '2.0%'], ['2× / ½', '5.7%'], ['3× / ⅓', '13.4%'], ['5× / ⅕', '25.5%']];
         // 1.1.0: each step has a narrated clip (assets/video/tla/, 1080×1920, ~1 min) — the poster loads nothing; the video is created on tap
         const VID = 'assets/video/tla/';
-        const watchHtml = (s, i) => `<div class="watchrow"><div class="watch" data-src="${VID}tla-${i + 1}-${s.id}.mp4"><button type="button" style="background-image:url('${VID}tla-${i + 1}-${s.id}.jpg')" aria-label="Watch step ${i + 1}: ${esc(s.title)}"><span><i class="fas fa-play"></i> Watch this step</span></button></div><div class="note">About a minute, narrated. Or read it below — same points, same order.</div></div>`;
+        const watchHtml = (s, i) => `<div class="watchrow"><div class="watch" data-src="${VID}tla-${i + 1}-${s.id}.mp4"><button type="button" style="background-image:url('${VID}tla-${i + 1}-${s.id}.jpg')" aria-label="Watch step ${i + 1}: ${esc(s.title)}"><span><i class="fas fa-play"></i> Watch this step</span></button></div><div class="note">About a minute, narrated, with the figures of 4 Dec 2026 on screen. Or read it below — same points, with today's numbers.</div></div>`;
         const stepHtml = (s, i) => `<section class="step" id="s-${s.id}" data-i="${i + 1}"><div class="eyebrow">Step ${i + 1} of ${STEPS.length}</div><h2>${esc(s.title)}</h2><p class="lead">${esc(s.lead)}</p>
             ${watchHtml(s, i)}
             ${s.fig ? `<div class="fig">${s.fig()}</div>` : ''}
@@ -228,7 +232,7 @@
         </section>`;
         const coverHtml = () => `<section class="step cover" id="s-cover" data-i="0"><div class="eyebrow">Alliance DAO · explainer</div><h2>TLA in eight steps</h2><p class="big">What the Terra Liquidity Alliance is, where the money comes from, what can go wrong, and who is around it — one screen each, with today\'s numbers.</p>
             <div class="toc">${STEPS.map((s, i) => `<button type="button" data-go="${i + 1}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(s.title)}</span></button>`).join('')}</div>
-            <div class="watchrow" style="justify-content:center"><div class="watch" data-src="${VID}tla-all-eight-steps.mp4"><button type="button" style="background-image:url('${VID}tla-1-what.jpg')" aria-label="Watch all eight steps"><span><i class="fas fa-play"></i> Watch all eight · 9 min</span></button></div></div>
+            <div class="watchrow" style="justify-content:center"><div class="watch" data-src="${VID}tla-all-eight-steps.mp4"><button type="button" style="background-image:url('${VID}tla-1-what.jpg')" aria-label="Watch all eight steps"><span><i class="fas fa-play"></i> Watch all eight · 11 min</span></button></div></div>
             <p class="fine">Watch it, or read it: about four minutes. Swipe, use the arrows, or the buttons below.</p></section>`;
 
         const deck = document.getElementById('deck'), prog = document.getElementById('prog');
