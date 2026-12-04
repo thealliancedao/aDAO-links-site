@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>TLA in eight steps | Alliance DAO</title>
+    <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">
+    <meta name="description" content="The Terra Liquidity Alliance explained one screen at a time: what it is and why, where the yield comes from, amplified vs non-amplified, the take rate, the risks, locks, bribes, and the projects around it — with today's numbers.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>window.va = window.va || function () { (window.va.q = window.va.q || []).push(arguments); };</script>
+    <script src="/_vercel/insights/script.js" defer></script>
+    <style>
+        /* tla-explained 1.0.0 (2026-12-04, owner: "something for the app people can use to understand all of this … each of these need its own clip and or step").
+           One screen per step, built for a phone: swipe or tap through; every number in the "Today" strip is read live from the site's own
+           products and stays blank when it cannot be read. The steps live in one array (STEPS) so the same script can become slides or a film. */
+        :root { --bg: #0D0D0D; --card: #141414; --line: #262626; --txt: #EAEAEA; --mut: #9ca3af; --dim: #6b7280; --cy: #22d3ee; --am: #fbbf24; --gr: #4ade80; --rd: #f87171; --vi: #c084fc; --or: #fb923c; }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; background: var(--bg); color: var(--txt); font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+        a { color: var(--cy); }
+        .wrap { max-width: 760px; margin: 0 auto; padding: 0 0 24px; }
+        .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px 6px; }
+        .top h1 { font-size: 17px; font-weight: 800; margin: 0; letter-spacing: -.01em; }
+        .top .sub { font-size: 12px; color: var(--mut); margin-top: 2px; }
+        .prog { display: flex; gap: 4px; padding: 6px 16px 10px; }
+        .prog i { flex: 1; height: 4px; border-radius: 9999px; background: #1f1f1f; display: block; transition: background .2s; cursor: pointer; }
+        .prog i.done { background: rgba(34,211,238,.45); } .prog i.on { background: var(--cy); }
+        .deck { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .deck::-webkit-scrollbar { display: none; }
+        .step { flex: 0 0 100%; align-self: flex-start; scroll-snap-align: start; scroll-snap-stop: always; padding: 4px 16px 10px; }
+        .deck { overflow-y: hidden; transition: height .2s; }   /* its height follows the step on screen (set by paint), so a short step is not padded to the tallest */
+        .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--dim); font-weight: 600; }
+        .step h2 { font-size: 24px; line-height: 1.15; font-weight: 900; margin: 4px 0 6px; letter-spacing: -.02em; }
+        .lead { font-size: 15px; color: #d1d5db; line-height: 1.5; margin: 0 0 12px; }
+        .fig { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; margin: 0 0 12px; }
+        .fig svg { width: 100%; height: auto; display: block; }
+        .pts { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+        .pts li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; font-size: 14px; line-height: 1.45; color: #d1d5db; }
+        .pts li b { color: #fff; }
+        .pts .n { width: 24px; height: 24px; border-radius: 8px; background: rgba(34,211,238,.12); color: var(--cy); font-weight: 800; font-size: 12px; display: grid; place-items: center; margin-top: 1px; }
+        .today { border: 1px solid rgba(34,211,238,.25); background: rgba(34,211,238,.05); border-radius: 12px; padding: 8px 10px; margin: 0 0 12px; }
+        .today .t { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--cy); font-weight: 700; }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 4px; }
+        .chip { font-size: 13px; color: var(--mut); }
+        .chip b { font-family: 'JetBrains Mono', monospace; color: #fff; font-weight: 600; }
+        .chip.wait b { color: var(--dim); font-weight: 400; }
+        .risk { display: grid; gap: 6px; margin: 0 0 12px; }
+        .risk div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; line-height: 1.4; color: #d1d5db; }
+        .risk div b { display: block; color: #fff; font-size: 13.5px; margin-bottom: 1px; }
+        .risk div i.fa-solid, .risk div i.fas { color: var(--am); margin-right: 6px; }
+        table.il { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 2px; }
+        table.il th, table.il td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+        table.il th { color: var(--dim); font-weight: 600; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; }
+        table.il td.n { text-align: right; font-family: 'JetBrains Mono', monospace; }
+        .eco { display: grid; gap: 8px; margin: 0 0 12px; }
+        .eco a { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+        .eco a:hover { border-color: rgba(255,255,255,.3); }
+        .eco .lg { width: 40px; height: 40px; border-radius: 10px; background: #0a0a0a; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; font-weight: 800; color: var(--cy); font-size: 13px; }
+        .eco .lg img { width: 30px; height: 30px; object-fit: contain; }
+        .eco .nm { font-weight: 700; font-size: 14px; color: #fff; }
+        .eco .ds { font-size: 12.5px; color: var(--mut); line-height: 1.35; }
+        .eco .go { color: var(--cy); font-size: 12px; white-space: nowrap; }
+        .more { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; }
+        .more a { font-size: 12.5px; color: var(--cy); text-decoration: none; border: 1px solid rgba(34,211,238,.35); border-radius: 9999px; padding: 4px 10px; }
+        .more a:hover { background: rgba(34,211,238,.1); }
+        .nav { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--bg) 70%, transparent); }
+        .nav button { font: inherit; font-weight: 700; font-size: 14px; border-radius: 9999px; padding: 10px 18px; border: 1px solid var(--line); background: var(--card); color: #fff; cursor: pointer; min-width: 110px; }
+        .nav button.pri { background: var(--cy); color: #0D0D0D; border-color: var(--cy); }
+        .nav button:disabled { opacity: .35; cursor: default; }
+        .pos { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--dim); white-space: nowrap; }
+        .cover { text-align: center; padding-top: 10px; }
+        .cover h2 { font-size: 30px; }
+        .cover .big { font-size: 15px; color: #d1d5db; max-width: 520px; margin: 0 auto 14px; line-height: 1.5; }
+        .toc { display: grid; gap: 6px; text-align: left; margin: 0 auto 12px; max-width: 520px; }
+        .toc button { font: inherit; text-align: left; display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; color: #e5e7eb; cursor: pointer; font-size: 14px; }
+        .toc button:hover { border-color: rgba(34,211,238,.5); }
+        .toc button .n { color: var(--cy); font-weight: 800; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+        .fine { font-size: 11.5px; color: var(--dim); line-height: 1.4; margin-top: 8px; }
+        @media (min-width: 640px) { .step h2 { font-size: 28px; } .lead { font-size: 16px; } .pts li { font-size: 15px; } .cover h2 { font-size: 36px; } }
+        @media (max-width: 767px) { .nav { bottom: calc(76px + env(safe-area-inset-bottom)); } }   /* above the shell's fixed tab bar */
+        @media (prefers-reduced-motion: reduce) { .deck { scroll-behavior: auto; transition: none; } }
+    </style>
+</head>
+<body>
+    <div id="site-header"></div>
+    <script src="/lib/site-header.js"></script>
+    <script>if (window.SiteHeader) SiteHeader.mount({ page: 'tla-explained', mobileTabs: false });</script>
+
+    <div class="wrap">
+        <div class="top"><div><h1>TLA in eight steps</h1><div class="sub">The Terra Liquidity Alliance, one screen at a time · swipe or tap through</div></div><div class="pos mono" id="pos"></div></div>
+        <div class="prog" id="prog" aria-hidden="true"></div>
+        <div class="deck" id="deck" aria-live="polite"></div>
+        <div class="nav"><button type="button" id="prev">‹ Back</button><span class="pos" id="pos2"></span><button type="button" class="pri" id="next">Next ›</button></div>
+    </div>
+
+    <div id="site-footer"></div>
+    <script src="/lib/site-footer.js"></script>
+    <script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.0.0', revDate: '2026-12-04', page: 'tla-explained' });</script>
+
+    <script>
+    (() => {
+        'use strict';
+        const REV = '1.0.0';
+        const CORE = 'https://raw.githubusercontent.com/thealliancedao/tla-core/main/';
+        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const num = (v, d = 0) => (v == null || !isFinite(Number(v))) ? null : Number(v).toLocaleString('en-US', { maximumFractionDigits: d });
+        const C = { cy: '#22d3ee', am: '#fbbf24', gr: '#4ade80', rd: '#f87171', vi: '#c084fc', or: '#fb923c', dim: '#6b7280', mut: '#9ca3af', line: '#2a2a2a' };
+
+        // ── the diagrams (plain SVG, readable at 340px) ───────────────────────────────────────────────────────────────────────
+        const box = (x, y, w, h, txt, col, sub) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="#0f0f0f" stroke="${col}" stroke-width="1.4"/><text x="${x + w / 2}" y="${y + (sub ? h / 2 - 3 : h / 2 + 4)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter,sans-serif">${esc(txt)}</text>${sub ? `<text x="${x + w / 2}" y="${y + h / 2 + 11}" text-anchor="middle" font-size="9.5" fill="${C.mut}" font-family="Inter,sans-serif">${esc(sub)}</text>` : ''}`;
+        const arrow = (x1, y1, x2, y2, col, lbl) => { const v = x1 === x2; return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="1.6" marker-end="url(#ah)"/>${lbl ? `<text x="${v ? x1 + 6 : (x1 + x2) / 2}" y="${v ? (y1 + y2) / 2 + 3 : (y1 + y2) / 2 - 5}" text-anchor="${v ? 'start' : 'middle'}" font-size="9.5" fill="${col}" font-family="Inter,sans-serif">${esc(lbl)}</text>` : ''}`; };
+        const svg = (h, inner) => `<svg viewBox="0 0 340 ${h}" role="img"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9ca3af"/></marker></defs>${inner}</svg>`;
+        const FIG = {
+            what: () => svg(190, box(10, 10, 100, 40, 'New LUNA', C.am, 'staking rewards') + arrow(110, 30, 150, 30, C.mut) + box(150, 10, 80, 40, 'Stakers', C.mut, 'most of it') + arrow(60, 50, 60, 85, C.cy, 'a slice') + box(10, 85, 100, 40, 'TLA', C.cy, '4 buckets') + arrow(110, 105, 150, 105, C.cy, 'weekly vote') + box(150, 85, 180, 40, 'Liquidity pools', C.gr, 'LUNA pairs on Terra DEXs') + arrow(240, 125, 240, 155, C.gr) + box(150, 155, 180, 28, 'deeper pools · cheaper trades', C.dim)),
+            yield: () => svg(200, box(110, 70, 120, 56, 'Your LP in TLA', C.cy, 'staked LP position') + box(10, 10, 110, 36, 'Chain rewards', C.am, 'LUNA emissions by vote') + arrow(65, 46, 125, 70, C.am) + box(220, 10, 110, 36, 'Trading fees', C.gr, 'from the pool itself') + arrow(275, 46, 215, 70, C.gr) + box(10, 150, 150, 36, 'Bribes + rebase', C.vi, 'to VOTERS, not LPs') + arrow(85, 150, 130, 126, C.vi, 'only if you lock') + box(200, 150, 130, 36, 'Take rate −10%/yr', C.rd, 'on the staked position') + arrow(265, 150, 215, 126, C.rd)),
+            amp: () => svg(200, `<text x="85" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="${C.mut}" font-family="Inter,sans-serif">NON-AMPLIFIED</text>` + box(20, 26, 130, 34, 'LP staked', C.mut) + arrow(85, 60, 85, 92, C.am, 'rewards') + box(20, 92, 130, 34, 'LUNA in your wallet', C.am, 'you claim, you decide') + arrow(85, 126, 85, 158, C.rd, 'take rate keeps running') + box(20, 158, 130, 30, 'position shrinks if unspent', C.rd) + `<text x="255" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="${C.cy}" font-family="Inter,sans-serif">AMPLIFIED (ampLP)</text>` + box(190, 26, 130, 34, 'LP staked', C.cy) + arrow(255, 60, 255, 92, C.am, 'rewards') + box(190, 92, 130, 34, 'bought back into the LP', C.gr, 'routed through LUNA') + `<path d="M320 109 C 338 109, 338 43, 320 43" fill="none" stroke="${C.gr}" stroke-width="1.6" marker-end="url(#ah)"/>` + arrow(255, 126, 255, 158, C.gr, 'compounds > take rate') + box(190, 158, 130, 30, 'position grows', C.gr)),
+            take: () => svg(150, box(10, 20, 150, 44, 'Your staked LP', C.cy, '100% today') + arrow(160, 42, 200, 42, C.rd, '10% / yr') + box(200, 20, 130, 44, 'Chain-owned liquidity', C.or, 'permanent, no bribe needed') + box(10, 95, 320, 40, 'charged in every pool, active or not — even one that stopped earning', C.rd)),
+            lock: () => svg(190, box(10, 10, 140, 40, 'LUNA / ampLUNA / bLUNA', C.am, 'what you lock') + arrow(150, 30, 190, 30, C.mut) + box(190, 10, 140, 40, 'Lock NFT', C.vi, '1 week → 2 years') + arrow(260, 50, 260, 85, C.vi, '1× … 10× VP') + box(190, 85, 140, 40, 'Voting power', C.vi, 'counts the LUNA behind it') + arrow(190, 105, 150, 105, C.mut) + box(10, 85, 140, 40, 'Vote: 4 buckets', C.cy, 'which pools get emissions') + arrow(80, 125, 80, 155, C.gr) + box(10, 155, 140, 28, 'bribes + rebase', C.gr) + arrow(260, 125, 260, 155, C.mut) + box(190, 155, 140, 28, 'sell or OTC the NFT', C.mut)),
+            bribe: () => svg(170, box(10, 15, 110, 40, 'A project', C.or, 'or PD, or a DAO') + arrow(120, 35, 160, 35, C.or, 'pot $') + box(160, 15, 170, 40, 'Pool X · stable bucket', C.cy, 'needs ≥ 1% of bucket votes') + arrow(245, 55, 245, 90, C.vi, 'votes follow') + box(160, 90, 170, 40, 'Voters on pool X', C.vi, 'share the pot by vote share') + arrow(160, 110, 120, 110, C.gr) + box(10, 90, 110, 40, 'More emissions', C.gr, 'next epoch, for X\'s LPs') + box(10, 142, 320, 22, 'Votion-style vaults move to whatever pays best — a pot moves votes', C.dim)),
+        };
+
+        // ── the steps — one screen each; the same array can become slides or a film script ────────────────────────────────
+        const STEPS = [
+            { id: 'what', title: 'What TLA is — and what it is for', lead: 'Terra pays its stakers in new LUNA. The Terra Liquidity Alliance takes a slice of that and pays it to liquidity pools instead — and lets lock holders vote on which pools, every week.',
+              fig: FIG.what, pts: [
+                ['The slice', 'Four "virtual tokens" (stable, project, bluechip, single) are staked in Terra\'s Alliance module. Their reward weights decide how much of the chain\'s staking rewards flow to TLA.'],
+                ['The vote', 'Each week, lock holders split their votes across pools inside each bucket. A pool earns in proportion to its votes; under 1% of a bucket it earns nothing.'],
+                ['The goal', 'Deep LUNA pairs on Terra\'s own DEXs without printing a new token — and a take rate that builds liquidity the chain owns for good.'],
+                ['Who built it', 'Eris Protocol (ve3 contracts, audited by SCV); the chain pays the rewards; Phoenix Directive funds bribes from its treasury.'],
+              ], chips: ['tla_share', 'tla_luna_year', 'tvl', 'epoch'], more: [['tla-stats.html', 'TLA Stats'], ['tla-docs.html', 'Full docs'], ['https://docs.erisprotocol.com/products/liquidity-hub/', 'Eris docs ↗']] },
+            { id: 'yield', title: 'Where the yield comes from', lead: 'Nothing in TLA is minted out of thin air. An LP earns from two places; a lock holder from two more.',
+              fig: FIG.yield, pts: [
+                ['LUNA emissions', 'The chain\'s staking rewards, redirected by the vote. Paid to LPs as LUNA (or ampLUNA / bLUNA when you claim). This is the big number on the Eris page.'],
+                ['Trading fees', 'The pool\'s own swap fees — Astroport pays 0.2% of volume to LPs on an XYK pool. Small on quiet pairs, real on LUNA-USDC.'],
+                ['Bribes and rebase', 'Paid to <b>voters</b>, not to LPs. If you only provide liquidity you never see them; if you lock, you do.'],
+                ['Minus', 'The take rate (10% a year of the staked position) and Eris\'s 8% cut of the incentive leg. The site\'s APR tiles show the net.'],
+              ], chips: ['top_pool', 'eris_cut'], more: [['tla-stats.html', 'Pool APRs'], ['new-here-tla.html', 'What your LUNA would earn']] },
+            { id: 'amp', title: 'Amplified vs non-amplified', lead: 'Same pool, same vote, same rewards — the difference is what happens to the rewards.',
+              fig: FIG.amp, pts: [
+                ['Non-amplified', 'Rewards arrive as LUNA. You claim and decide. If you spend them, the take rate slowly shrinks the position you left behind.'],
+                ['Amplified (ampLP)', 'Rewards are swapped back into both sides of the pair and re-staked — automatically, every day. The position compounds and outpaces the take rate.'],
+                ['The buy pressure', 'The compounder routes through LUNA to buy the other side. Every TLA pool that is amplified is a standing buyer of its own tokens — that is the "amplifier" the alliance is named for.'],
+                ['The cost', 'Eris keeps 8% of the incentive leg for running the compounder; amplified yield is an APY (it compounds), the advertised number is an APR — compare like with like.'],
+              ], chips: ['eris_cut', 'take_rate'], more: [['tla-stats.html', 'ampLP growth per epoch'], ['member-portfolio.html', 'Your positions']] },
+            { id: 'take', title: 'The take rate', lead: 'Ten percent a year of what you have staked in TLA leaves your position. It is the price of the emissions, and it is how the chain ends up owning liquidity.',
+              fig: FIG.take, pts: [
+                ['What it is', 'A yearly rate on the staked position itself, not on the rewards. 10% a year today on every LP bucket (the live figure is in the strip below).'],
+                ['Where it goes', 'Into chain-owned liquidity managed for the Terra community — pools that stay deep without needing a bribe.'],
+                ['The catch', 'It is charged whether or not your pool is still earning. A deposit parked in a pool that fell off the vote list is slowly eaten — TLA Stats flags these.'],
+                ['Staying ahead', 'Amplified positions compound past it; non-amplified ones stay ahead only if you reinvest the LUNA you claim.'],
+              ], chips: ['take_rate', 'inactive'], more: [['tla-stats.html', 'Pools losing to the take rate'], ['tla-docs.html#guide-take-rate', 'Docs: take rate & PoL']] },
+            { id: 'risk', title: 'The risks, plainly', lead: 'TLA pays well because it asks you to carry real risks. Here is each one and what it looks like when it happens.',
+              risks: [
+                ['Impermanent loss', 'Two tokens in a pool rebalance against each other. If their prices diverge from where you entered, you hold less value than if you had just kept the tokens. It only becomes real when you withdraw at a different ratio.', 'il'],
+                ['Votes moving', 'Pools earn by vote share, and votes move weekly. A pool that falls under 1% of its bucket stops earning emissions — while the take rate keeps running. Watch the Vote Market before the Sunday 23:59 UTC close.'],
+                ['Take rate drag', '10% a year, always on. A non-amplified position whose rewards are spent is a slowly shrinking position.'],
+                ['Liquidation', 'Only if you borrow against it. ampLP can be posted as collateral on Credia (45% LTV, its own 2% take rate). Borrowed LUNA against an LP that drops can be liquidated like any loan.'],
+                ['Contract and upgrade risk', 'The TLA contracts have an admin who can migrate them, and the roles that set rewards and pool lists are held by wallets. Who holds what is tracked, with every change, on Contract Watch.'],
+                ['LST and bridge risk', 'ampLUNA, bLUNA and arbLUNA are receipts for staked LUNA with their own unbonding rules; bridged assets (axl, Kava, Noble) carry the bridge\'s risk — in Dec 2026 the Stewardship moved to drop Kava-bridged USDT and Noble EURe from the gauges for exactly that.'],
+              ], chips: ['inactive'], more: [['contract-watch.html', 'Contract Watch'], ['vote-market.html', 'Vote Market'], ['tla-docs.html#guide-impermanent-loss', 'Docs: impermanent loss']] },
+            { id: 'lock', title: 'TLA locks', lead: 'A lock is how you get a vote. Lock LUNA — or a liquid-staking token — and you receive an NFT that carries voting power.',
+              fig: FIG.lock, pts: [
+                ['Time is power', 'One week locked = 1× your LUNA as votes; two years = 10×. "Auto-max" keeps a lock at 10× for as long as you leave it on.'],
+                ['LSTs count more', 'Voting power counts the LUNA behind the token: an ampLUNA lock is worth its redemption rate in LUNA (2.5 LUNA each as of Dec 2026), so an LST lock votes harder than the same number of LUNA.'],
+                ['What a vote earns', 'Bribes on the pools you vote for, plus a rebase — the staking yield of the assets the system holds, paid back to lockers.'],
+                ['It is an NFT', 'Locks trade. Atrium lists them like any NFT; Boost runs OTC deals for them. A lock changing hands moves its votes with it.'],
+              ], chips: ['total_vp', 'epoch'], more: [['tla-whales.html', 'Who holds the locks'], ['https://www.erisprotocol.com/terra/liquidity-hub/vote', 'Lock on Eris ↗']] },
+            { id: 'bribe', title: 'Bribes', lead: 'Anyone can put a pot on a pool. The voters who point at that pool share the pot. That is the whole market.',
+              fig: FIG.bribe, pts: [
+                ['How a pot pays', 'Your share = pot × your votes ÷ all votes on that pool. A pool must hold at least 1% of its bucket\'s votes to pay at all.'],
+                ['Who bribes', 'Projects that want deep liquidity, DAOs that hold LPs, and Phoenix Directive — the regular briber, funded by the Treasury\'s own alliance rewards.'],
+                ['Who follows', 'Votion\'s vaults hold a large share of all votes and re-vote to whatever pays best, a couple of hours before the close. A pot is a lever on them.'],
+                ['Timing', 'Votes lock at Sunday 23:59 UTC and set next epoch\'s emissions. A pot funded after Votion has cast waits a week.'],
+              ], chips: ['epoch'], more: [['vote-market.html', 'Simulate a bribe'], ['tla-stats.html', 'This week\'s pots'], ['optimizer-watch.html', 'Votion watch']] },
+            { id: 'eco', title: 'The projects around TLA', lead: 'TLA is a market, and a market has its services. These are the ones the site tracks.',
+              eco: [
+                ['Eris Protocol', 'Built TLA (ve3 contracts) and runs ampLUNA, arbLUNA and the amp compounder behind every ampLP.', 'https://www.erisprotocol.com/terra/liquidity-hub', 'assets/images/logo_eris_48.svg'],
+                ['Votion', 'Vaults that pool LST locks and vote them where the bribes pay most; bribe payouts compound into the locks — continual LUNA buy pressure.', 'https://votion.money', 'assets/images/votion-logo-optimized.png'],
+                ['Phoenix Directive', 'The Foundation\'s treasury places weekly bribes across the buckets and funds Terra development; its proposals and bribes are tracked here.', 'dao.html', null, 'PD'],
+                ['Boost', 'Marketplace with OTC deals for TLA locks — buy or sell voting power without unlocking.', 'https://boostdao.io', 'assets/images/Boost Logo.png'],
+                ['Atrium', 'NFT marketplace where TLA locks list and trade like any other NFT.', 'https://atrium.markets/collection/terra', 'assets/images/atrium-favicon.svg'],
+                ['Credia', 'Lending: post ampLP as collateral and borrow against it (45% LTV).', 'https://creda.finance', 'assets/images/creda.svg'],
+                ['aDAO TLA Stats', 'This site: pool grades, the Vote Market simulator, whale and lock tracking, contract and proposal watch — every number with its basis.', 'tla-stats.html', 'assets/images/aDAO Logo.svg'],
+              ], more: [['verify.html', 'Every contract this site rests on'], ['supporters.html', 'Support the site']] },
+        ];
+        const TOTAL = STEPS.length + 1;   // + the cover
+
+        // ── today's numbers (blank when a product cannot be read; never typed) ──────────────────────────────────────────────
+        const live = {};   // chip id → { label, value } ; value null = not read
+        const CHIP = {
+            tla_share: ['TLA\'s share of staking rewards', null], tla_luna_year: ['LUNA to pools per year', null], tvl: ['staked in TLA', null], epoch: ['this epoch closes', null],
+            top_pool: ['best pool right now', null], eris_cut: ['Eris cut on incentives', null], take_rate: ['take rate', null], inactive: ['pools off the reward list', null], total_vp: ['total voting power', null],
+        };
+        const chipHtml = (ids) => `<div class="today"><div class="t">Today, from the site\'s own data</div><div class="chips">${ids.map(id => { const c = live[id] || {}; const v = c.value; return `<span class="chip ${v == null ? 'wait' : ''}" data-chip="${id}">${esc(CHIP[id][0])} <b>${v == null ? '…' : esc(v)}</b></span>`; }).join('')}</div></div>`;
+        async function loadLive() {
+            const get = async (p) => { try { const r = await fetch(`${CORE}${p}?t=${Math.floor(Date.now() / 9e5)}`); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+            const [apr, snap] = await Promise.all([get('dex-data/eris-apr/current.json'), get('member-data/tla-snapshot/current.json')]);
+            try { const g = apr && apr.alliance && apr.alliance.per_gauge, m = apr && apr.meta; if (g && m && m.total_reward_weight > 0) { const w = Object.values(g).reduce((t, x) => t + (Number(x.reward_weight) || 0), 0); live.tla_share = { value: num(w / m.total_reward_weight * 100, 1) + '%' }; live.tla_luna_year = { value: num(Object.values(g).reduce((t, x) => t + (Number(x.rewards_per_year_luna) || 0), 0) / 1e6, 1) + 'M LUNA' }; } } catch (e) { }
+            try { const ps = (apr && apr.pools) || []; const best = ps.filter(p => p.eris_apr_pct != null).sort((a, b) => b.eris_apr_pct - a.eris_apr_pct)[0]; if (best) live.top_pool = { value: `${best.pool_name} ${num(best.eris_apr_pct, 0)}% APR (${num(best.incentive_apr_pct, 0)} emissions + ${num(best.trading_apr_pct, 0)} fees − ${num(best.yearly_take_rate_pct, 0)} take)` }; const p0 = ps.find(p => p.yearly_take_rate_pct != null); if (p0) live.take_rate = { value: num(p0.yearly_take_rate_pct, 1) + '% a year' }; const e0 = ps.find(p => p.eris_cut_pct != null); if (e0) live.eris_cut = { value: num(e0.eris_cut_pct, 0) + '%' }; } catch (e) { }
+            try { const t = snap && snap.totals; if (t) { if (t.tla_tvl_usd != null) live.tvl = { value: '$' + num(t.tla_tvl_usd, 0) + (t.active_pools_count != null ? ` in ${t.active_pools_count} pools` : '') }; const sv = t.system_voting_power; if (sv && sv.vp_human != null) live.total_vp = { value: num(sv.vp_human / 1e6, 1) + 'M' }; const off = (t.voted_pools_count != null && t.active_pools_count != null) ? t.voted_pools_count - t.active_pools_count : null; if (off != null && off >= 0) live.inactive = { value: `${off} of ${t.voted_pools_count} with votes` }; }
+                const e = snap && snap.epoch; if (e && e.epochEndsAt) { const ms = Date.parse(e.epochEndsAt) - Date.now(); const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5); live.epoch = { value: ms > 0 ? `#${e.currentEpoch} in ${d}d ${h}h` : `#${e.currentEpoch} closing` }; } } catch (e) { }
+            document.querySelectorAll('[data-chip]').forEach(el => { const c = live[el.getAttribute('data-chip')]; if (c && c.value != null) { el.classList.remove('wait'); el.querySelector('b').textContent = c.value; } else { el.querySelector('b').textContent = '—'; } });
+            fit();
+        }
+
+        // ── drawing ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+        const IL = [['±25%', '0.6%'], ['±50%', '2.0%'], ['2× / ½', '5.7%'], ['3× / ⅓', '13.4%'], ['5× / ⅕', '25.5%']];
+        const stepHtml = (s, i) => `<section class="step" id="s-${s.id}" data-i="${i + 1}"><div class="eyebrow">Step ${i + 1} of ${STEPS.length}</div><h2>${esc(s.title)}</h2><p class="lead">${esc(s.lead)}</p>
+            ${s.fig ? `<div class="fig">${s.fig()}</div>` : ''}
+            ${s.pts ? `<ul class="pts">${s.pts.map((p, k) => `<li><span class="n">${k + 1}</span><span><b>${esc(p[0])}.</b> ${p[1]}</span></li>`).join('')}</ul>` : ''}
+            ${s.risks ? `<div class="risk">${s.risks.map(r => `<div><b><i class="fas fa-triangle-exclamation"></i>${esc(r[0])}</b>${esc(r[1])}${r[2] === 'il' ? `<table class="il"><thead><tr><th>price move of one side</th><th style="text-align:right">vs just holding</th></tr></thead><tbody>${IL.map(x => `<tr><td>${x[0]}</td><td class="n">−${x[1]}</td></tr>`).join('')}</tbody></table>` : ''}</div>`).join('')}</div>` : ''}
+            ${s.eco ? `<div class="eco">${s.eco.map(e => `<a href="${esc(e[2])}" ${/^https?:/.test(e[2]) ? 'target="_blank" rel="noopener"' : ''}><span class="lg">${e[3] ? `<img src="${esc(e[3])}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc((e[4] || e[0]).slice(0, 2))}'))">` : esc(e[4] || e[0].slice(0, 2))}</span><span><div class="nm">${esc(e[0])}</div><div class="ds">${esc(e[1])}</div></span><span class="go">${/^https?:/.test(e[2]) ? 'open ↗' : 'on this site'}</span></a>`).join('')}</div>` : ''}
+            ${s.chips ? chipHtml(s.chips) : ''}
+            ${s.more ? `<div class="more">${s.more.map(m => `<a href="${esc(m[0])}" ${/^https?:/.test(m[0]) ? 'target="_blank" rel="noopener"' : ''}>${esc(m[1])}</a>`).join('')}</div>` : ''}
+            ${s.id === 'eco' ? `<p class="fine">Mechanism facts are sourced to the Eris docs, the ve3 contract code and the SCV audit; today\'s figures come from the site\'s own captures (dex-data/eris-apr, member-data/tla-snapshot) and are blank when a read fails. Nothing here is advice; every number is an estimate on today\'s state.</p>` : ''}
+        </section>`;
+        const coverHtml = () => `<section class="step cover" id="s-cover" data-i="0"><div class="eyebrow">Alliance DAO · explainer</div><h2>TLA in eight steps</h2><p class="big">What the Terra Liquidity Alliance is, where the money comes from, what can go wrong, and who is around it — one screen each, with today\'s numbers.</p>
+            <div class="toc">${STEPS.map((s, i) => `<button type="button" data-go="${i + 1}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(s.title)}</span></button>`).join('')}</div>
+            <p class="fine">About four minutes. Swipe, use the arrows, or the buttons below.</p></section>`;
+
+        const deck = document.getElementById('deck'), prog = document.getElementById('prog');
+        deck.innerHTML = coverHtml() + STEPS.map(stepHtml).join('');
+        prog.innerHTML = Array.from({ length: TOTAL }, (_, i) => `<i data-go="${i}"></i>`).join('');
+        const steps = [...deck.querySelectorAll('.step')];
+        let cur = 0;
+        const fit = () => { const el = steps[cur]; if (el) deck.style.height = el.scrollHeight + 'px'; };
+        const paint = () => { fit(); prog.querySelectorAll('i').forEach((el, i) => { el.className = i < cur ? 'done' : i === cur ? 'on' : ''; }); const pos = cur === 0 ? '' : `${cur} / ${STEPS.length}`; document.getElementById('pos').textContent = pos; document.getElementById('pos2').textContent = pos;
+            document.getElementById('prev').disabled = cur === 0; const nx = document.getElementById('next'); nx.textContent = cur === 0 ? 'Start ›' : cur === TOTAL - 1 ? 'Back to start' : 'Next ›';
+            const id = steps[cur].id.replace(/^s-/, ''); try { history.replaceState(null, '', cur === 0 ? location.pathname : '#' + id); } catch (e) { } };
+        const go = (i, instant) => { cur = Math.max(0, Math.min(TOTAL - 1, i)); const el = steps[cur]; deck.scrollTo({ left: el.offsetLeft, behavior: instant ? 'auto' : 'smooth' }); paint(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { } };
+        document.getElementById('prev').onclick = () => go(cur - 1);
+        document.getElementById('next').onclick = () => go(cur === TOTAL - 1 ? 0 : cur + 1);
+        document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-go]'); if (b) go(Number(b.getAttribute('data-go'))); });
+        document.addEventListener('keydown', (ev) => { if (ev.key === 'ArrowRight') go(cur + 1); else if (ev.key === 'ArrowLeft') go(cur - 1); });
+        let t = null; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(deck.scrollLeft / deck.clientWidth); if (i !== cur && i >= 0 && i < TOTAL) { cur = i; paint(); } }, 80); });
+        window.addEventListener('resize', () => go(cur, true));
+        window.addEventListener('load', fit); setTimeout(fit, 600); setTimeout(fit, 2500);   // fonts and the live strip change heights after first paint
+        const h = (location.hash || '').replace('#', ''); const start = STEPS.findIndex(s => s.id === h); go(start >= 0 ? start + 1 : 0, true);
+        loadLive();
+        window.__tlaExplained = { REV, STEPS, FIG, live, go, chips: CHIP };
+    })();
+    </script>
+</body>
+</html>
