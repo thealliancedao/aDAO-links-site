@@ -11,7 +11,7 @@
     <script>window.va = window.va || function () { (window.va.q = window.va.q || []).push(arguments); };</script>
     <script src="/_vercel/insights/script.js" defer></script>
     <style>
-        /* tla-explained 1.0.0 (2026-12-04, owner: "something for the app people can use to understand all of this … each of these need its own clip and or step").
+        /* tla-explained 1.1.0 (2026-12-04, clips) · 1.0.0 (2026-12-04, owner: "something for the app people can use to understand all of this … each of these need its own clip and or step").
            One screen per step, built for a phone: swipe or tap through; every number in the "Today" strip is read live from the site's own
            products and stays blank when it cannot be read. The steps live in one array (STEPS) so the same script can become slides or a film. */
         :root { --bg: #0D0D0D; --card: #141414; --line: #262626; --txt: #EAEAEA; --mut: #9ca3af; --dim: #6b7280; --cy: #22d3ee; --am: #fbbf24; --gr: #4ade80; --rd: #f87171; --vi: #c084fc; --or: #fb923c; }
@@ -76,6 +76,13 @@
         .toc button { font: inherit; text-align: left; display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; color: #e5e7eb; cursor: pointer; font-size: 14px; }
         .toc button:hover { border-color: rgba(34,211,238,.5); }
         .toc button .n { color: var(--cy); font-weight: 800; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+        .watch { position: relative; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--line); margin: 0 0 12px; aspect-ratio: 9 / 16; max-height: 520px; width: min(100%, 300px); }
+        .watch video { width: 100%; height: 100%; display: block; object-fit: cover; }
+        .watch button { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; cursor: pointer; background: center / cover no-repeat; display: grid; place-items: center; color: #fff; font: inherit; }
+        .watch button span { display: inline-flex; align-items: center; gap: 8px; background: rgba(13,13,13,.78); border: 1px solid rgba(255,255,255,.25); border-radius: 9999px; padding: 10px 16px; font-weight: 800; font-size: 14px; backdrop-filter: blur(4px); }
+        .watch button span i { color: var(--cy); }
+        .watchrow { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; margin: 0 0 12px; }
+        .watchrow .note { font-size: 12.5px; color: var(--mut); line-height: 1.45; max-width: 360px; }
         .fine { font-size: 11.5px; color: var(--dim); line-height: 1.4; margin-top: 8px; }
         @media (min-width: 640px) { .step h2 { font-size: 28px; } .lead { font-size: 16px; } .pts li { font-size: 15px; } .cover h2 { font-size: 36px; } }
         @media (max-width: 767px) { .nav { bottom: calc(76px + env(safe-area-inset-bottom)); } }   /* above the shell's fixed tab bar */
@@ -96,12 +103,12 @@
 
     <div id="site-footer"></div>
     <script src="/lib/site-footer.js"></script>
-    <script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.0.0', revDate: '2026-12-04', page: 'tla-explained' });</script>
+    <script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.1.0', revDate: '2026-12-04', page: 'tla-explained' });</script>
 
     <script>
     (() => {
         'use strict';
-        const REV = '1.0.0';
+        const REV = '1.1.0';   // 1.1.0: a narrated clip per step and the full cut on the cover (owner: "something that explains it to people, not something they have to read")
         const CORE = 'https://raw.githubusercontent.com/thealliancedao/tla-core/main/';
         const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const num = (v, d = 0) => (v == null || !isFinite(Number(v))) ? null : Number(v).toLocaleString('en-US', { maximumFractionDigits: d });
@@ -112,7 +119,7 @@
         const arrow = (x1, y1, x2, y2, col, lbl) => { const v = x1 === x2; return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="1.6" marker-end="url(#ah)"/>${lbl ? `<text x="${v ? x1 + 6 : (x1 + x2) / 2}" y="${v ? (y1 + y2) / 2 + 3 : (y1 + y2) / 2 - 5}" text-anchor="${v ? 'start' : 'middle'}" font-size="9.5" fill="${col}" font-family="Inter,sans-serif">${esc(lbl)}</text>` : ''}`; };
         const svg = (h, inner) => `<svg viewBox="0 0 340 ${h}" role="img"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9ca3af"/></marker></defs>${inner}</svg>`;
         const FIG = {
-            what: () => svg(190, box(10, 10, 100, 40, 'New LUNA', C.am, 'staking rewards') + arrow(110, 30, 150, 30, C.mut) + box(150, 10, 80, 40, 'Stakers', C.mut, 'most of it') + arrow(60, 50, 60, 85, C.cy, 'a slice') + box(10, 85, 100, 40, 'TLA', C.cy, '4 buckets') + arrow(110, 105, 150, 105, C.cy, 'weekly vote') + box(150, 85, 180, 40, 'Liquidity pools', C.gr, 'LUNA pairs on Terra DEXs') + arrow(240, 125, 240, 155, C.gr) + box(150, 155, 180, 28, 'deeper pools · cheaper trades', C.dim)),
+            what: () => svg(190, box(10, 10, 100, 40, 'New LUNA', C.am, 'staking rewards') + arrow(110, 30, 150, 30, C.mut) + box(150, 10, 80, 40, 'Stakers', C.mut, 'most of it') + arrow(60, 50, 60, 85, C.cy, 'a slice') + box(10, 85, 100, 40, 'TLA', C.cy, '4 buckets') + arrow(110, 105, 150, 105, C.cy, 'vote') + box(150, 85, 180, 40, 'Liquidity pools', C.gr, 'LUNA pairs on Terra DEXs') + arrow(240, 125, 240, 155, C.gr) + box(150, 155, 180, 28, 'deeper pools · cheaper trades', C.dim)),
             yield: () => svg(200, box(110, 70, 120, 56, 'Your LP in TLA', C.cy, 'staked LP position') + box(10, 10, 110, 36, 'Chain rewards', C.am, 'LUNA emissions by vote') + arrow(65, 46, 125, 70, C.am) + box(220, 10, 110, 36, 'Trading fees', C.gr, 'from the pool itself') + arrow(275, 46, 215, 70, C.gr) + box(10, 150, 150, 36, 'Bribes + rebase', C.vi, 'to VOTERS, not LPs') + arrow(85, 150, 130, 126, C.vi, 'only if you lock') + box(200, 150, 130, 36, 'Take rate −10%/yr', C.rd, 'on the staked position') + arrow(265, 150, 215, 126, C.rd)),
             amp: () => svg(200, `<text x="85" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="${C.mut}" font-family="Inter,sans-serif">NON-AMPLIFIED</text>` + box(20, 26, 130, 34, 'LP staked', C.mut) + arrow(85, 60, 85, 92, C.am, 'rewards') + box(20, 92, 130, 34, 'LUNA in your wallet', C.am, 'you claim, you decide') + arrow(85, 126, 85, 158, C.rd, 'take rate keeps running') + box(20, 158, 130, 30, 'position shrinks if unspent', C.rd) + `<text x="255" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="${C.cy}" font-family="Inter,sans-serif">AMPLIFIED (ampLP)</text>` + box(190, 26, 130, 34, 'LP staked', C.cy) + arrow(255, 60, 255, 92, C.am, 'rewards') + box(190, 92, 130, 34, 'bought back into the LP', C.gr, 'routed through LUNA') + `<path d="M320 109 C 338 109, 338 43, 320 43" fill="none" stroke="${C.gr}" stroke-width="1.6" marker-end="url(#ah)"/>` + arrow(255, 126, 255, 158, C.gr, 'compounds > take rate') + box(190, 158, 130, 30, 'position grows', C.gr)),
             take: () => svg(150, box(10, 20, 150, 44, 'Your staked LP', C.cy, '100% today') + arrow(160, 42, 200, 42, C.rd, '10% / yr') + box(200, 20, 130, 44, 'Chain-owned liquidity', C.or, 'permanent, no bribe needed') + box(10, 95, 320, 40, 'charged in every pool, active or not — even one that stopped earning', C.rd)),
@@ -206,7 +213,11 @@
 
         // ── drawing ──────────────────────────────────────────────────────────────────────────────────────────────────────────
         const IL = [['±25%', '0.6%'], ['±50%', '2.0%'], ['2× / ½', '5.7%'], ['3× / ⅓', '13.4%'], ['5× / ⅕', '25.5%']];
+        // 1.1.0: each step has a narrated clip (assets/video/tla/, 1080×1920, ~1 min) — the poster loads nothing; the video is created on tap
+        const VID = 'assets/video/tla/';
+        const watchHtml = (s, i) => `<div class="watchrow"><div class="watch" data-src="${VID}tla-${i + 1}-${s.id}.mp4"><button type="button" style="background-image:url('${VID}tla-${i + 1}-${s.id}.jpg')" aria-label="Watch step ${i + 1}: ${esc(s.title)}"><span><i class="fas fa-play"></i> Watch this step</span></button></div><div class="note">About a minute, narrated. Or read it below — same points, same order.</div></div>`;
         const stepHtml = (s, i) => `<section class="step" id="s-${s.id}" data-i="${i + 1}"><div class="eyebrow">Step ${i + 1} of ${STEPS.length}</div><h2>${esc(s.title)}</h2><p class="lead">${esc(s.lead)}</p>
+            ${watchHtml(s, i)}
             ${s.fig ? `<div class="fig">${s.fig()}</div>` : ''}
             ${s.pts ? `<ul class="pts">${s.pts.map((p, k) => `<li><span class="n">${k + 1}</span><span><b>${esc(p[0])}.</b> ${p[1]}</span></li>`).join('')}</ul>` : ''}
             ${s.risks ? `<div class="risk">${s.risks.map(r => `<div><b><i class="fas fa-triangle-exclamation"></i>${esc(r[0])}</b>${esc(r[1])}${r[2] === 'il' ? `<table class="il"><thead><tr><th>price move of one side</th><th style="text-align:right">vs just holding</th></tr></thead><tbody>${IL.map(x => `<tr><td>${x[0]}</td><td class="n">−${x[1]}</td></tr>`).join('')}</tbody></table>` : ''}</div>`).join('')}</div>` : ''}
@@ -217,7 +228,8 @@
         </section>`;
         const coverHtml = () => `<section class="step cover" id="s-cover" data-i="0"><div class="eyebrow">Alliance DAO · explainer</div><h2>TLA in eight steps</h2><p class="big">What the Terra Liquidity Alliance is, where the money comes from, what can go wrong, and who is around it — one screen each, with today\'s numbers.</p>
             <div class="toc">${STEPS.map((s, i) => `<button type="button" data-go="${i + 1}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(s.title)}</span></button>`).join('')}</div>
-            <p class="fine">About four minutes. Swipe, use the arrows, or the buttons below.</p></section>`;
+            <div class="watchrow" style="justify-content:center"><div class="watch" data-src="${VID}tla-all-eight-steps.mp4"><button type="button" style="background-image:url('${VID}tla-1-what.jpg')" aria-label="Watch all eight steps"><span><i class="fas fa-play"></i> Watch all eight · 9 min</span></button></div></div>
+            <p class="fine">Watch it, or read it: about four minutes. Swipe, use the arrows, or the buttons below.</p></section>`;
 
         const deck = document.getElementById('deck'), prog = document.getElementById('prog');
         deck.innerHTML = coverHtml() + STEPS.map(stepHtml).join('');
@@ -232,6 +244,9 @@
         document.getElementById('prev').onclick = () => go(cur - 1);
         document.getElementById('next').onclick = () => go(cur === TOTAL - 1 ? 0 : cur + 1);
         document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-go]'); if (b) go(Number(b.getAttribute('data-go'))); });
+        document.addEventListener('click', (ev) => { const w = ev.target.closest('.watch'); if (!w || w.querySelector('video')) return; ev.preventDefault();
+            document.querySelectorAll('.watch video').forEach(v => { try { v.pause(); } catch (e) { } });
+            const v = document.createElement('video'); v.src = w.getAttribute('data-src'); v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata'; w.innerHTML = ''; w.appendChild(v); fit(); try { v.play(); } catch (e) { } });
         document.addEventListener('keydown', (ev) => { if (ev.key === 'ArrowRight') go(cur + 1); else if (ev.key === 'ArrowLeft') go(cur - 1); });
         let t = null; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(deck.scrollLeft / deck.clientWidth); if (i !== cur && i >= 0 && i < TOTAL) { cur = i; paint(); } }, 80); });
         window.addEventListener('resize', () => go(cur, true));

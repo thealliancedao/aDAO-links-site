@@ -36,6 +36,13 @@ check('every project logo exists', missImg.length === 0, missImg);
 const body = P.text(P.d.body).toLowerCase();
 check('no banned words, no advice', !/\b(safe|legit|genuine|approved|guaranteed|risk-free|should buy|you should)\b/.test(body), body.match(/\b(safe|legit|genuine|approved|guaranteed|risk-free|should buy|you should)\b/g));
 
+{ const vids = P.all('.watch'); const srcs = vids.map((w) => w.getAttribute('data-src')); const posters = P.all('.watch button').map((b) => (b.getAttribute('style').match(/url\('([^']+)'\)/) || [])[1]);
+  check('a clip per step plus the full cut on the cover; every clip and poster file exists in the repo', vids.length === 9 && [...srcs, ...posters].every((f) => f && fs.existsSync(path.join(here, f))), [...srcs, ...posters].filter((f) => !f || !fs.existsSync(path.join(here, f))));
+  check('no video element is created until a poster is tapped (nothing downloads on load)', P.all('video').length === 0);
+  P.click(vids[1].querySelector('button')); await new Promise((r) => setTimeout(r, 30));
+  check('tapping a poster creates the player for that clip, inline, with controls', vids[1].querySelector('video') && vids[1].querySelector('video').getAttribute('src') === srcs[1] && vids[1].querySelector('video').hasAttribute('playsinline') && vids[1].querySelector('video').controls && P.all('video').length === 1);
+  const script = JSON.parse(fs.readFileSync(path.join(here, 'assets/video/tla/script.json'), 'utf8'));
+  check('the narration script in the repo has the same eight steps in the same order as the page', script.clips.map((c) => c.id).join(',') === X.STEPS.map((s) => s.id).join(',')); }
 console.log('— B today\'s numbers, computed from the two files —');
 const g = A.alliance.per_gauge, w = Object.values(g).reduce((t, x) => t + Number(x.reward_weight), 0), share = w / A.meta.total_reward_weight * 100, lunaYear = Object.values(g).reduce((t, x) => t + Number(x.rewards_per_year_luna), 0) / 1e6;
 const chip = (id) => P.text(P.d.querySelector(`[data-chip="${id}"]`));
