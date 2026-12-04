@@ -1,0 +1,83 @@
+{
+  "series": "TLA in eight steps",
+  "voice_sid": 6,
+  "clips": [
+    { "id": "what", "n": 1, "title": "What TLA is — and what it is for",
+      "segments": [
+        { "say": "Step one. What the Terra Liquidity Alliance is, and what it is for.", "cap": "" },
+        { "say": "Terra pays the people who stake LUNA with new LUNA. This year the chain is minting about ninety eight million LUNA for that. At today's price, close to three million dollars.", "cap": "Terra mints ~98M LUNA a year for staking rewards — about $2.9M at today's price" },
+        { "say": "The Alliance module splits those rewards by weight. Right now, stakers keep about seventy two percent. The Liquidity Alliance takes about eighteen percent. The Phoenix Treasury about seven. And a few smaller alliances share the rest.", "cap": "Stakers ≈72% · TLA ≈18% · Phoenix Treasury ≈7% · others ≈3%" },
+        { "say": "Eighteen percent means about three hundred and thirty seven thousand LUNA every week. Close to ten thousand dollars a week, or about half a million dollars a year, paid to liquidity pools instead of to stakers.", "cap": "TLA today: ~337k LUNA a week ≈ $9.8k · ~17.6M LUNA a year ≈ $510k" },
+        { "say": "Which pools get it is decided by a vote, every week, in four buckets: stable, project, bluechip, and single. Each bucket has its own slice. A pool earns in proportion to the votes it holds in its bucket. Under one percent, it earns nothing.", "cap": "Four buckets — stable 40% · project 20% · bluechip 20% · single 20% · pools earn by vote share" },
+        { "say": "The goal is simple. Deep LUNA pairs on Terra's own exchanges, without printing a new token. And a take rate that slowly builds a treasury the chain owns for good.", "cap": "The goal: deep LUNA pairs, no new token, a treasury the chain owns" },
+        { "say": "Eris Protocol built it. The chain pays the rewards. Phoenix Directive, projects, DAOs and ordinary voters put up the bribes. Next: where the yield actually comes from.", "cap": "Built by Eris · paid by the chain · bribed by PD, projects, DAOs and voters" }
+      ] },
+    { "id": "yield", "n": 2, "title": "Where the yield comes from",
+      "segments": [
+        { "say": "Step two. Where the yield comes from.", "cap": "" },
+        { "say": "Nothing in the Alliance is minted out of thin air. A liquidity provider earns from two places.", "cap": "Nothing is minted — an LP earns from two places" },
+        { "say": "First, the chain's staking rewards, steered by the vote. Take the biggest pool today, LUNA to USDC. It holds about two hundred thousand dollars of staked liquidity, and the emissions alone pay it roughly seventy nine percent a year.", "cap": "1 · LUNA emissions, steered by the vote — LUNA-USDC.inj: ~$208k staked, ~79% a year from emissions" },
+        { "say": "Second, the pool's own trading fees. On that same pool, about twenty one percent a year. Small on a quiet pair, real on a busy one.", "cap": "2 · The pool's trading fees — ~21% a year on LUNA-USDC.inj" },
+        { "say": "Then two things come off. The take rate, ten percent a year of the position. And Eris keeps eight percent of the emissions leg for running the system. So that pool nets about ninety percent a year today, before compounding.", "cap": "Minus the 10%/yr take rate and the 8% Eris cut → ~90% a year net, before compounding" },
+        { "say": "Bribes and rebase are two more streams, but they go to voters, not to liquidity providers. If you only provide liquidity you never see them. If you lock, you do.", "cap": "Bribes + rebase go to voters, not LPs" },
+        { "say": "Next: amplified versus non amplified.", "cap": "" }
+      ] },
+    { "id": "amp", "n": 3, "title": "Amplified vs non-amplified",
+      "segments": [
+        { "say": "Step three. Amplified versus non amplified.", "cap": "" },
+        { "say": "Same pool, same vote, same rewards. The difference is what happens to the rewards.", "cap": "Same pool, same rewards — what happens to them differs" },
+        { "say": "Non amplified: the rewards arrive as LUNA in your wallet. You claim, you decide. But if you spend them, the take rate slowly shrinks the position you left behind.", "cap": "Non-amplified: LUNA to your wallet — spend it, and the position shrinks" },
+        { "say": "Amplified: the rewards are swapped into both sides of the pair and re staked. Automatically, every day. The position compounds, and it outpaces the take rate.", "cap": "Amplified (ampLP): rewards bought back into the pair, daily" },
+        { "say": "Here is the part people miss. The compounder routes through LUNA to buy the other side. So every amplified pool is a standing buyer of its own tokens, every single day. That is the amplifier the alliance is named for.", "cap": "Every amplified pool is a standing buyer of its own tokens — daily buy pressure" },
+        { "say": "The cost: that eight percent cut on the emissions leg. And amplified yield compounds, so it is an A P Y, while the advertised number is an A P R. Compare like with like. Next: the take rate.", "cap": "Cost: 8% of emissions · compare APY with APY" }
+      ] },
+    { "id": "take", "n": 4, "title": "The take rate",
+      "segments": [
+        { "say": "Step four. The take rate.", "cap": "" },
+        { "say": "Ten percent a year of what you have staked leaves your position. Not ten percent of the rewards. Ten percent of the position itself.", "cap": "10% a year of the staked position — not of the rewards" },
+        { "say": "It is taken as LP tokens. So it carries both sides of the pair: the LUNA, and the stablecoin, or the bluechip, or the project token on the other side.", "cap": "Taken as LP tokens — both sides of every pair" },
+        { "say": "That is what builds the chain's own treasury. Not a pile of LUNA. A diversified one: stables, bluechips and project tokens, growing a little every day, and set aside as liquidity Terra owns for good.", "cap": "A diversified treasury the chain owns: stables, bluechips, project tokens" },
+        { "say": "The catch: it is charged whether or not your pool is still earning. A deposit parked in a pool that fell off the vote list is slowly eaten. T L A Stats flags those positions.", "cap": "Charged even when the pool stopped earning" },
+        { "say": "Amplified positions compound past it. Non amplified ones stay ahead only if you put the LUNA you claim back in. Next: the risks.", "cap": "Amplified outpaces it; non-amplified only if you reinvest" }
+      ] },
+    { "id": "risk", "n": 5, "title": "The risks, plainly",
+      "segments": [
+        { "say": "Step five. The risks, plainly. The alliance pays well because it asks you to carry real risks. Here is each one.", "cap": "" },
+        { "say": "Impermanent loss. Two tokens in a pool rebalance against each other. If their prices move apart from where you entered, you hold less value than if you had just kept the tokens. A two X move on one side costs about six percent. A five X move, about a quarter.", "cap": "Impermanent loss — 2× one side ≈ −6%, 5× ≈ −25% vs holding" },
+        { "say": "Votes moving. Pools earn by vote share, and votes move weekly. Fall under one percent of the bucket, and the emissions stop while the take rate keeps running. Watch the vote market before the Sunday close.", "cap": "Votes moving — under 1% and the pool stops earning" },
+        { "say": "Take rate drag. Ten percent a year, always on.", "cap": "Take rate drag — 10% a year, always on" },
+        { "say": "Liquidation. Only if you borrow against it. Amplified LP can be posted as collateral on Credia. Borrowed LUNA against a pool that drops can be liquidated like any loan.", "cap": "Liquidation — only if you borrow against it (Credia)" },
+        { "say": "Contract and upgrade risk. The alliance contracts have an admin who can migrate them, and the roles that set rewards and pool lists are held by wallets. Who holds what, and every change, is tracked on Contract Watch.", "cap": "Contract and upgrade risk — tracked on Contract Watch" },
+        { "say": "And liquid staking tokens and bridged assets carry their own risk. ampLUNA has unbonding rules, and a bridged stablecoin is only as good as its bridge. Next: locks.", "cap": "LST and bridge risk" }
+      ] },
+    { "id": "lock", "n": 6, "title": "TLA locks",
+      "segments": [
+        { "say": "Step six. T L A locks.", "cap": "" },
+        { "say": "A lock is how you get a vote. Lock LUNA, or a liquid staking token like ampLUNA or bLUNA, and you receive an N F T that carries voting power. Today all the locks together hold about thirty seven million votes.", "cap": "Lock LUNA or an LST → an NFT with voting power · ~37.5M VP locked today" },
+        { "say": "Time is power. One week locked counts your LUNA once. Two years counts it ten times. Auto max keeps a lock at ten X for as long as you leave it on.", "cap": "1 week = 1× · 2 years = 10× · auto-max holds 10×" },
+        { "say": "And here is how a vote works. Your full voting power counts in every bucket. In each bucket, you split it between that bucket's pools however you like. Four buckets, four separate votes, one lock.", "cap": "Your full VP votes in EVERY bucket — split it between the pools inside each one" },
+        { "say": "What a vote earns: the bribes on the pools you vote for, plus a rebase, the staking yield of the assets the system holds, paid back to lockers.", "cap": "A vote earns bribes + rebase" },
+        { "say": "And a lock is an N F T. It trades. Atrium lists them like any N F T, and Boost runs O T C deals for them. A lock changing hands moves its votes with it. Next: bribes.", "cap": "It trades — Atrium listings, Boost OTC" }
+      ] },
+    { "id": "bribe", "n": 7, "title": "Bribes",
+      "segments": [
+        { "say": "Step seven. Bribes.", "cap": "" },
+        { "say": "Anyone can put a pot on a pool. The voters who point at that pool share the pot. That is the whole market. And anyone means anyone: Phoenix Directive, a project, a DAO, or a single voter with a wallet.", "cap": "A pot on a pool — its voters share it. Anyone can place one." },
+        { "say": "This round there is about six hundred dollars of bribes on the pools. Roughly three hundred and twenty from Phoenix Directive, a hundred and fifty from Lion DAO, and the rest from projects and individual voters.", "cap": "This round ≈ $600: Phoenix Directive ≈ $320 · Lion DAO ≈ $150 · projects + individuals ≈ $130" },
+        { "say": "Compare that with the emissions those votes steer: close to ten thousand dollars a week. A small pot moves a lot of LUNA. That is why bribing works.", "cap": "≈ $600 of bribes steer ≈ $9,800 of weekly emissions" },
+        { "say": "Your share is the pot, times your votes, divided by all the votes on that pool. And the pool must hold at least one percent of its bucket to pay at all.", "cap": "Your share = pot × your votes ÷ the pool's votes · pool needs ≥ 1% of its bucket" },
+        { "say": "Who follows? Votion's vaults hold a large share of all votes and re vote to whatever pays best, a couple of hours before the close. A pot is a lever on them.", "cap": "Votion's vaults follow the money" },
+        { "say": "Timing: votes lock Sunday night, U T C, and set next week's emissions. A pot funded after Votion has cast waits a week. The site's vote market lets you simulate a bribe before you place one. Next: the projects around the alliance.", "cap": "Votes lock Sunday 23:59 UTC — simulate first on the Vote Market" }
+      ] },
+    { "id": "eco", "n": 8, "title": "The projects around TLA",
+      "segments": [
+        { "say": "Step eight. The projects around the alliance. T L A is a market, and a market has its services.", "cap": "" },
+        { "say": "Eris Protocol built the alliance contracts, and runs ampLUNA, arbLUNA, and the compounder behind every amplified position.", "cap": "Eris Protocol — built TLA, runs ampLUNA and the compounder" },
+        { "say": "Votion pools lock positions into vaults and votes them where the bribes pay most. The payouts compound into the locks. Continual LUNA buy pressure.", "cap": "Votion — vaults that vote where bribes pay, payouts compound into locks" },
+        { "say": "Phoenix Directive places weekly bribes across the buckets from the Foundation's treasury, and funds Terra development.", "cap": "Phoenix Directive — the regular briber" },
+        { "say": "Boost runs O T C deals for T L A locks, so you can buy or sell voting power without unlocking. Atrium lists locks like any N F T.", "cap": "Boost — OTC for locks · Atrium — lock listings" },
+        { "say": "Credia lends against amplified LP.", "cap": "Credia — borrow against ampLP" },
+        { "say": "And the Alliance DAO's T L A Stats: pool grades, the vote market simulator, whale and lock tracking, contract and proposal watch. Every number with its basis. That is the Terra Liquidity Alliance in eight steps.", "cap": "aDAO TLA Stats — grades, Vote Market, whales, Contract Watch" }
+      ] }
+  ]
+}

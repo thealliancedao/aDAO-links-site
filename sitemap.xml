@@ -109,6 +109,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://theadao.com/tla-explained.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://theadao.com/tla-docs.html</loc>
     <lastmod>2026-05-08</lastmod>
     <changefreq>monthly</changefreq>
