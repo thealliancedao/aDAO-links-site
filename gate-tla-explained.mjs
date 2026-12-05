@@ -11,14 +11,14 @@ let PASS = 0, FAIL = 0; const check = (n, ok, x) => { if (ok) { PASS++; console.
 const fnum = (n, d = 0) => Number(n).toLocaleString('en-US', { maximumFractionDigits: d });
 async function page(o = {}) { const asked = []; const files = { 'dex-data/eris-apr/current.json': o.apr === undefined ? A : o.apr, 'member-data/tla-snapshot/current.json': o.snap === undefined ? S : o.snap, 'tla-voting/bribe-state/runway.json': o.run === undefined ? RW : o.run, 'network-and-prices/current.json': o.px === undefined ? PX : o.px };
   const fetchStub = async (u) => { const url = String(u).split('?')[0]; asked.push(url); const k = Object.keys(files).find((f) => url.endsWith('/tla-core/main/' + f)); const v = k ? files[k] : null; return v ? { ok: true, json: async () => v } : { ok: false, json: async () => null }; };
-  const dom = new JSDOM(html.replace(/<script[^>]*src=[^>]*><\/script>/g, '').replace(/<link[^>]*>/g, ''), { url: 'https://theadao.com/tla-explained.html' + (o.hash || ''), runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(w) { w.SiteHeader = { mount(x) { w.__header = x; } }; w.SiteFooter = { mount(x) { w.__footer = x; } }; w.fetch = fetchStub; w.__errors = []; w.addEventListener('error', (e) => w.__errors.push(String(e.message))); w.HTMLElement.prototype.scrollTo = function () {}; w.scrollTo = () => {}; } });
+  const dom = new JSDOM(html.replace(/<script[^>]*src=[^>]*><\/script>/g, '').replace(/<link[^>]*>/g, ''), { url: 'https://theadao.com/tla-explained.html' + (o.hash || ''), runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(w) { w.SiteHeader = { mount(x) { w.__header = x; } }; w.SiteFooter = { mount(x) { w.__footer = x; } }; w.fetch = fetchStub; w.__errors = []; w.addEventListener('error', (e) => w.__errors.push(String(e.message))); w.HTMLElement.prototype.scrollTo = function () {}; w.scrollTo = () => {}; w.HTMLMediaElement.prototype.play = function () { this.__played = true; return Promise.resolve(); }; w.HTMLMediaElement.prototype.pause = function () {}; w.eval(fs.readFileSync(path.join(here, 'lib/tla-player.js'), 'utf8')); } });
   const w = dom.window; for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 10));
   const d = w.document, text = (el) => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
   return { w, d, text, asked, $: (id) => d.getElementById(id), all: (s) => [...d.querySelectorAll(s)], click: (el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })) }; }
 
 console.log('— A the page, its steps, its sources —');
 const P = await page(); const X = P.w.__tlaExplained;
-check('no page error; it reads eris-apr, tla-snapshot, the bribe runway and the price file from tla-core and nothing else', P.w.__errors.length === 0 && P.asked.length === 4 && P.asked.every((u) => /raw\.githubusercontent\.com\/thealliancedao\/tla-core\/main\//.test(u)), [P.w.__errors, P.asked]);
+check('no page error; it reads eris-apr, tla-snapshot, the bribe runway, the price file and the weekly clip index from tla-core and nothing else', P.w.__errors.length === 0 && P.asked.length === 5 && P.asked.every((u) => /raw\.githubusercontent\.com\/thealliancedao\/tla-core\/main\//.test(u)) && P.asked.some((u) => u.endsWith('tla-clips/index.json')), [P.w.__errors, P.asked]);
 check('footer carries the rev and the TLA changelog key', P.w.__footer && P.w.__footer.rev === X.REV && P.w.__footer.page === 'tla-explained');
 const want = ['what', 'yield', 'amp', 'take', 'risk', 'lock', 'bribe', 'eco'];
 check('eight steps in the owner\'s order: what · yield · amplified · take rate · risks · locks · bribes · the projects', X.STEPS.map((s) => s.id).join(',') === want.join(','), X.STEPS.map((s) => s.id));
@@ -37,12 +37,25 @@ const body = P.text(P.d.body).toLowerCase();
 check('no banned words, no advice', !/\b(safe|legit|genuine|approved|guaranteed|risk-free|should buy|you should)\b/.test(body), body.match(/\b(safe|legit|genuine|approved|guaranteed|risk-free|should buy|you should)\b/g));
 
 { const vids = P.all('.watch'); const srcs = vids.map((w) => w.getAttribute('data-src')); const posters = P.all('.watch button').map((b) => (b.getAttribute('style').match(/url\('([^']+)'\)/) || [])[1]);
-  check('a clip per step plus the full cut on the cover; every clip and poster file exists in the repo', vids.length === 9 && [...srcs, ...posters].every((f) => f && fs.existsSync(path.join(here, f))), [...srcs, ...posters].filter((f) => !f || !fs.existsSync(path.join(here, f))));
-  check('no video element is created until a poster is tapped (nothing downloads on load)', P.all('video').length === 0);
+  check('a clip per step; every clip and poster file exists in the repo', vids.length === 8 && [...srcs, ...posters].every((f) => f && fs.existsSync(path.join(here, f))), [...srcs, ...posters].filter((f) => !f || !fs.existsSync(path.join(here, f))));
+  const pl = P.d.querySelector('#tla-player'), items = P.all('#tla-player .tlp-item'), pv = pl && pl.querySelector('video');
+  check('the cover carries the player: the epoch recap first, then the eight steps in order', items.length === 9 && items[0].classList.contains('recap') && items.slice(1).map((b) => P.text(b.querySelector('.t'))).join('|') === X.STEPS.map((s) => s.title).join('|'), items.map((b) => P.text(b.querySelector('.t'))));
+  const files = P.w.TlaPlayer.FALLBACK.flatMap((c) => [c.src, c.poster]);
+  check('every file the player lists exists in the repo (recap mp4 + poster included)', files.every((f) => fs.existsSync(path.join(here, f))), files.filter((f) => !fs.existsSync(path.join(here, f))));
+  check('nothing downloads on load: the player\'s video has preload=none and no src; the step clips are posters only', pv && pv.preload === 'none' && !pv.getAttribute('src') && P.all('video').length === 1 && vids.every((w) => !w.querySelector('video')));
+  P.click(items[2]); await new Promise((r) => setTimeout(r, 30));
+  check('picking a clip from the list plays it in the window (src set, play called, the item marked)', pv.getAttribute('src') === P.w.TlaPlayer.FALLBACK[2].src && pv.__played && items[2].classList.contains('on') === false && P.d.querySelector('#tla-player .tlp-item.on').dataset.i === '2' && P.text(P.d.querySelector('.tlp-now h3')) === X.STEPS[1].title);
+  pv.dispatchEvent(new P.w.Event('ended')); await new Promise((r) => setTimeout(r, 10));
+  check('when a clip ends the next one is offered (up-next card names it) and plays after the countdown', P.d.querySelector('.tlp-next').classList.contains('on') && P.text(P.d.querySelector('.tlp-next .t')) === X.STEPS[2].title);
+  await new Promise((r) => setTimeout(r, 5300));
+  check('…auto-advanced to the next clip after 5 s', pv.getAttribute('src') === P.w.TlaPlayer.FALLBACK[3].src && P.d.querySelector('#tla-player .tlp-item.on').dataset.i === '3');
+  check('the player on the cover does not touch the page\'s hash (the deck owns it)', P.w.location.hash === '');
   P.click(vids[1].querySelector('button')); await new Promise((r) => setTimeout(r, 30));
-  check('tapping a poster creates the player for that clip, inline, with controls', vids[1].querySelector('video') && vids[1].querySelector('video').getAttribute('src') === srcs[1] && vids[1].querySelector('video').hasAttribute('playsinline') && vids[1].querySelector('video').controls && P.all('video').length === 1);
+  check('tapping a step\'s poster still plays that step inline, with controls', vids[1].querySelector('video') && vids[1].querySelector('video').getAttribute('src') === srcs[1] && vids[1].querySelector('video').hasAttribute('playsinline') && vids[1].querySelector('video').controls);
   const script = JSON.parse(fs.readFileSync(path.join(here, 'assets/video/tla/script.json'), 'utf8'));
-  check('the narration script in the repo has the same eight steps in the same order as the page', script.clips.map((c) => c.id).join(',') === X.STEPS.map((s) => s.id).join(',')); }
+  check('the narration script in the repo has the same eight steps in the same order as the page', script.clips.map((c) => c.id).join(',') === X.STEPS.map((s) => s.id).join(','));
+  const nums = JSON.parse(fs.readFileSync(path.join(here, 'assets/video/tla/numbers-in-the-clips.json'), 'utf8'));
+  check('the recap\'s numbers are published beside the clips (numbers-in-the-clips.json → recap, epoch named)', nums.recap && nums.recap.epoch === 214 && nums.recap.as_of, nums.recap); }
 console.log('— B today\'s numbers, computed from the two files —');
 const g = A.alliance.per_gauge, w = Object.values(g).reduce((t, x) => t + Number(x.reward_weight), 0), share = w / A.meta.total_reward_weight * 100, lunaYear = Object.values(g).reduce((t, x) => t + Number(x.rewards_per_year_luna), 0) / 1e6;
 const chip = (id) => P.text(P.d.querySelector(`[data-chip="${id}"]`));

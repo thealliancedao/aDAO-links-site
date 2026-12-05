@@ -115,12 +115,13 @@
 
     <div id="site-footer"></div>
     <script src="/lib/site-footer.js"></script>
-    <script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.3.0', revDate: '2026-12-05', page: 'tla-explained' });</script>
+    <script src="/lib/tla-player.js"></script>
+    <script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.4.0', revDate: '2026-12-05', page: 'tla-explained' });</script>
 
     <script>
     (() => {
         'use strict';
-        const REV = '1.3.0';   // 1.3.0: desktop layout (wide, the clip beside the step); reached from New here → TLA and the New here video series   // 1.2.0 was: 1.2.0   // 1.2.0 (owner review): the reward split in numbers, VP counts in full in every bucket, anyone bribes (this round's pots live), the take rate builds a diversified treasury from both sides of the pair; the clips re-cut as motion with today's numbers   // 1.1.0: a narrated clip per step and the full cut on the cover (owner: "something that explains it to people, not something they have to read")
+        const REV = '1.4.0';   // 1.4.0: one player on the cover (view window, fullscreen, up-next), the epoch recap 'This week in TLA' as the first item   // 1.3.0: desktop layout (wide, the clip beside the step); reached from New here → TLA and the New here video series   // 1.2.0 was: 1.2.0   // 1.2.0 (owner review): the reward split in numbers, VP counts in full in every bucket, anyone bribes (this round's pots live), the take rate builds a diversified treasury from both sides of the pair; the clips re-cut as motion with today's numbers   // 1.1.0: a narrated clip per step and the full cut on the cover (owner: "something that explains it to people, not something they have to read")
         const CORE = 'https://raw.githubusercontent.com/thealliancedao/tla-core/main/';
         const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const num = (v, d = 0) => (v == null || !isFinite(Number(v))) ? null : Number(v).toLocaleString('en-US', { maximumFractionDigits: d });
@@ -244,8 +245,8 @@
         </section>`;
         const coverHtml = () => `<section class="step cover" id="s-cover" data-i="0"><div class="eyebrow">Alliance DAO · explainer</div><h2>TLA in eight steps</h2><p class="big">What the Terra Liquidity Alliance is, where the money comes from, what can go wrong, and who is around it — one screen each, with today\'s numbers.</p>
             <div class="toc">${STEPS.map((s, i) => `<button type="button" data-go="${i + 1}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(s.title)}</span></button>`).join('')}</div>
-            <div class="watchrow" style="justify-content:center"><div class="watch" data-src="${VID}tla-all-eight-steps.mp4"><button type="button" style="background-image:url('${VID}tla-1-what.jpg')" aria-label="Watch all eight steps"><span><i class="fas fa-play"></i> Watch all eight · 11 min</span></button></div></div>
-            <p class="fine">Watch it, or read it: about four minutes. Swipe, use the arrows, or the buttons below.</p></section>`;
+            <div id="tla-player" style="margin:16px auto 0;max-width:920px;text-align:left"></div>
+            <p class="fine">Watch it — the epoch recap first, then the eight steps, each offered after the last — or read it below: about four minutes. Swipe, use the arrows, or the buttons. The eight steps as one file: <a href="${VID}tla-all-eight-steps.mp4">11 min ↗</a>.</p></section>`;
 
         const deck = document.getElementById('deck'), prog = document.getElementById('prog');
         deck.innerHTML = coverHtml() + STEPS.map(stepHtml).join('');
@@ -268,6 +269,7 @@
         window.addEventListener('resize', () => go(cur, true));
         window.addEventListener('load', fit); setTimeout(fit, 600); setTimeout(fit, 2500);   // fonts and the live strip change heights after first paint
         const h = (location.hash || '').replace('#', ''); const start = STEPS.findIndex(s => s.id === h); go(start >= 0 ? start + 1 : 0, true);
+        if (window.TlaPlayer) { TlaPlayer.mount(document.getElementById('tla-player'), { hash: false, start: 'week' }); setTimeout(fit, 50); }   // 1.4.0: the player on the cover — recap first, then the eight
         loadLive();
         window.__tlaExplained = { REV, STEPS, FIG, live, go, chips: CHIP };
     })();

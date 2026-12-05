@@ -1,16 +1,262 @@
 {
-  "as_of": "2026-12-04", "as_of_label": "4 Dec 2026",
-  "sources": ["tla-core dex-data/eris-apr/current.json (18:02 UTC)", "member-data/tla-snapshot/current.json (17:45 UTC)", "tla-voting/bribe-state/runway.json + events/rollups.json (period 213)", "network-and-prices/current.json"],
-  "luna_price": 0.02903,
-  "annual_provisions_luna": 98288383, "annual_provisions_usd": 2853000,
-  "weights": { "stakers": 71.5, "tla": 17.9, "pd_treasury": 7.2, "other": 3.4 },
-  "tla": { "luna_epoch": 337086, "usd_epoch": 9786, "luna_year": 17576545, "usd_year": 510322, "reward_weight": 0.25, "total_reward_weight": 1.398 },
-  "buckets": { "stable": { "weight": 0.10, "share_of_tla": 40 }, "project": { "weight": 0.05, "share_of_tla": 20 }, "bluechip": { "weight": 0.05, "share_of_tla": 20 }, "single": { "weight": 0.05, "share_of_tla": 20 } },
-  "tvl_usd": 796194, "active_pools": 22, "voted_pools": 50,
-  "epoch": { "n": 214, "ends": "2026-12-07T00:00:00Z", "ends_label": "Sun 7 Dec, 00:00 UTC" },
-  "total_vp_m": 37.5,
-  "take_rate_pct": 10, "eris_cut_pct": 8,
-  "biggest_pool": { "name": "LUNA-USDC.inj", "staked_usd": 207870, "incentive_apr": 79, "trading_apr": 21, "take": 10, "net_apr": 90 },
-  "bribes_round": { "total_usd": 600, "pd_usd": 320, "lion_dao_usd": 150, "others_usd": 130, "note": "PD $1,276 placed 28 Nov across rounds 213–216 (≈$320/round); Lion DAO ≈$150/round in ROAR; projects (Fuel) + individual voters the rest" },
-  "il": [["±25%", 0.6], ["±50%", 2.0], ["2× / ½", 5.7], ["3× / ⅓", 13.4], ["5× / ⅕", 25.5]]
+ "as_of": "2026-12-04",
+ "as_of_label": "4 Dec 2026",
+ "sources": [
+  "tla-core dex-data/eris-apr/current.json (18:02 UTC)",
+  "member-data/tla-snapshot/current.json (17:45 UTC)",
+  "tla-voting/bribe-state/runway.json + events/rollups.json (period 213)",
+  "network-and-prices/current.json"
+ ],
+ "luna_price": 0.02903,
+ "annual_provisions_luna": 98288383,
+ "annual_provisions_usd": 2853000,
+ "weights": {
+  "stakers": 71.5,
+  "tla": 17.9,
+  "pd_treasury": 7.2,
+  "other": 3.4
+ },
+ "tla": {
+  "luna_epoch": 337086,
+  "usd_epoch": 9786,
+  "luna_year": 17576545,
+  "usd_year": 510322,
+  "reward_weight": 0.25,
+  "total_reward_weight": 1.398
+ },
+ "buckets": {
+  "stable": {
+   "weight": 0.1,
+   "share_of_tla": 40
+  },
+  "project": {
+   "weight": 0.05,
+   "share_of_tla": 20
+  },
+  "bluechip": {
+   "weight": 0.05,
+   "share_of_tla": 20
+  },
+  "single": {
+   "weight": 0.05,
+   "share_of_tla": 20
+  }
+ },
+ "tvl_usd": 796194,
+ "active_pools": 22,
+ "voted_pools": 50,
+ "epoch": {
+  "n": 214,
+  "ends": "2026-12-07T00:00:00Z",
+  "ends_label": "Sun 7 Dec, 00:00 UTC"
+ },
+ "total_vp_m": 37.5,
+ "take_rate_pct": 10,
+ "eris_cut_pct": 8,
+ "biggest_pool": {
+  "name": "LUNA-USDC.inj",
+  "staked_usd": 207870,
+  "incentive_apr": 79,
+  "trading_apr": 21,
+  "take": 10,
+  "net_apr": 90
+ },
+ "bribes_round": {
+  "total_usd": 600,
+  "pd_usd": 320,
+  "lion_dao_usd": 150,
+  "others_usd": 130,
+  "note": "PD $1,276 placed 28 Nov across rounds 213\u2013216 (\u2248$320/round); Lion DAO \u2248$150/round in ROAR; projects (Fuel) + individual voters the rest"
+ },
+ "il": [
+  [
+   "\u00b125%",
+   0.6
+  ],
+  [
+   "\u00b150%",
+   2.0
+  ],
+  [
+   "2\u00d7 / \u00bd",
+   5.7
+  ],
+  [
+   "3\u00d7 / \u2153",
+   13.4
+  ],
+  [
+   "5\u00d7 / \u2155",
+   25.5
+  ]
+ ],
+ "recap": {
+  "file": "tla-week-214.mp4",
+  "as_of": "2026-12-05",
+  "as_of_label": "5 Dec 2026",
+  "epoch": 214,
+  "prev_epoch": 213,
+  "sources": [
+   "member-data/tla-snapshot/epoch-history.json (epochs 213\u2192214)",
+   "pool-status-history.json",
+   "apr-history.json",
+   "tla-whales/current.json",
+   "tla-voting/bribe-state/runway.json",
+   "dao-originations (terra, phoenix-directive)"
+  ],
+  "emissions": {
+   "usd_wk": 8579,
+   "usd_wk_prev": 10037,
+   "luna_wk": 337000,
+   "price": 0.0255,
+   "price_prev": 0.0299
+  },
+  "liquidity": {
+   "tvl": 699675,
+   "tvl_prev": 879313,
+   "change": -179638,
+   "prices": -86337,
+   "flows": -93301,
+   "out": [
+    [
+     "LUNA-PAXG",
+     -44121
+    ],
+    [
+     "LUNA-EURe",
+     -35761
+    ],
+    [
+     "LUNA-USDC.inj",
+     -17694
+    ]
+   ],
+   "in": [
+    [
+     "LUNA-WBTC",
+     25988
+    ],
+    [
+     "LUNA-ampLUNA",
+     22239
+    ]
+   ]
+  },
+  "votes": {
+   "vp": 34810539,
+   "vp_prev": 34538836,
+   "voters": 212,
+   "gainers": [
+    [
+     "USDC.inj-USDT",
+     "single",
+     15.9,
+     19.5
+    ],
+    [
+     "USDC.inj-EURe",
+     "bluechip",
+     23.7,
+     25.2
+    ]
+   ],
+   "losers": [
+    [
+     "ampCAPA",
+     "single",
+     5.9,
+     2.4
+    ],
+    [
+     "LUNA-WBTC",
+     "bluechip",
+     50.8,
+     49.3
+    ]
+   ],
+   "crossed": []
+  },
+  "apr": {
+   "amp": 94.9,
+   "amp_prev": 74.5,
+   "non": 67.6,
+   "non_prev": 53.0,
+   "rose": [
+    [
+     "LUNA-arbLUNA",
+     32,
+     96
+    ],
+    [
+     "LUNA-WBTC",
+     34,
+     69
+    ],
+    [
+     "LUNA-USDT",
+     54,
+     95
+    ]
+   ],
+   "fell": [
+    [
+     "wBTC.creda.a",
+     935,
+     146
+    ],
+    [
+     "LUNA-ASTRO",
+     470,
+     289
+    ],
+    [
+     "LUNA-EURe",
+     120,
+     56
+    ]
+   ]
+  },
+  "whales": {
+   "top": [
+    [
+     "one wallet",
+     27.7,
+     "LUNA-USDC.inj \u00b7 LUNA-WBTC \u00b7 LUNA-ampLUNA"
+    ],
+    [
+     "Votion arbLUNA vault",
+     22.5,
+     "follows the bribes"
+    ],
+    [
+     "Lion DAO",
+     3.3,
+     "its own pools"
+    ]
+   ]
+  },
+  "bribes": {
+   "total": 507,
+   "pd": 320,
+   "lion": 150,
+   "others": 37
+  },
+  "gov": [
+   [
+    "Terra 4862",
+    "end PD Treasury alliance funding \u00b7 closes Mon 7 Dec",
+    "passing"
+   ],
+   [
+    "Terra 4863",
+    "move TLA admin key to PD Stewardship \u00b7 closes Thu 10 Dec",
+    "short of quorum"
+   ],
+   [
+    "PD A309\u2013A313",
+    "legal retainer \u00b7 gauge clean-up \u00b7 refuse seized rights",
+    "open"
+   ]
+  ]
+ }
 }
