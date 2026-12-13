@@ -39,6 +39,8 @@
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; } .seg button { background: none; border: 0; color: var(--ink2); font: inherit; font-size: .92rem; padding: .25rem .8rem; cursor: pointer; } .seg button.on { background: rgba(34,211,238,.14); color: var(--ink); }
   .who { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-size: 1.02rem; } .who a { color: #67e8f9; text-decoration: none; } .who a:hover { text-decoration: underline; }
   details.fold > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; } details.fold > summary::-webkit-details-marker { display: none; } details.fold > summary:before { content: '\25B8'; color: var(--cyan); font-size: 1.1rem; } details.fold[open] > summary:before { content: '\25BE'; } details.fold[open] > summary { margin-bottom: .7rem; }
+  .trx { border-top: 1px solid var(--line); padding: .6rem 0 .55rem; } .trx:first-of-type { border-top: 0; } .trx .h { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .7rem; } .trx .h b { font-size: 1rem; } .trx .h a { color: #67e8f9; text-decoration: none; font-size: .9rem; } .trx .h a:hover { text-decoration: underline; }
+  .trx .ti { color: var(--ink2); font-size: .93rem; margin: .1rem 0 .25rem; overflow-wrap: anywhere; } .trx .io { display: grid; grid-template-columns: 5.2rem minmax(0,1fr); gap: .1rem .6rem; font-size: .95rem; } .trx .io dt { color: var(--ink3); font-size: .86rem; padding-top: .08rem; } .trx .io dd { margin: 0; overflow-wrap: anywhere; } .trx .io dd span { color: var(--ink2); }
   #tr-how li { margin: .25rem 0 .25rem 1.1rem; list-style: disc; color: var(--ink2); } #tr-how b { color: var(--ink); }
   @media (max-width: 1000px) { .two, .two.even { grid-template-columns: minmax(0,1fr); gap: 0; } .tiles { grid-template-columns: repeat(2, minmax(0,1fr)); } .hero .big { font-size: 2.1rem; } }
 </style>
@@ -64,7 +66,7 @@
 <script>
 (function () {
     'use strict';
-    const REV = '1.0.0', REV_DATE = '2026-12-13';   // 1.0.0 (owner, 12 Dec 2026: "how much was earned from the LPs for the chain … paint picture of what it has looked like over time and what current balances are"): the take rate from the staking contracts' own counters — sent since Sept 2024 valued on the day, month by month and by bucket, in tokens, pool by pool, and what the recipient holds today. Reads tla-core tla-take-rate/current.json only.
+    const REV = '1.1.0', REV_DATE = '2026-12-13';   // 1.1.0 (owner, 13 Dec: "next step please" — trace what the recipient did with the LP that moved out): a card "What it did with what left" from current.json's `trace` — the recipient's own transactions that move the take, by proposal: what left, how (withdrawn through its pool · sent to an account), what came back, what was added. An account is a tag, never an address. 1.0.0 (owner, 12 Dec 2026: "how much was earned from the LPs for the chain … paint picture of what it has looked like over time and what current balances are"): the take rate from the staking contracts' own counters — sent since Sept 2024 valued on the day, month by month and by bucket, in tokens, pool by pool, and what the recipient holds today. Reads tla-core tla-take-rate/current.json only.
     const CORE = 'https://raw.githubusercontent.com/thealliancedao/tla-core/main', EXPLORER = 'https://chainsco.pe/terra2';
     const BUCKETS = ['stable', 'project', 'bluechip', 'single'], BL = { stable: 'Stable', project: 'Project', bluechip: 'Bluechip', single: 'Single' }, BC = { stable: '#22d3ee', project: '#a78bfa', bluechip: '#fbbf24', single: '#34d399' };
     const S = { doc: null, failed: false, sort: 'sent', all: false, now: null };
@@ -111,7 +113,22 @@
           <p class="sub" style="margin:.2rem 0 .3rem">The address book names it the take recipient. In ${d.sampled_transactions ? num(d.sampled_transactions.transactions) : 'every'} distributions read, from ${d.sampled_transactions ? esc(day(d.sampled_transactions.first_day)) : 'the first'} to today, it was the only address the take went to.${n.staked_back_into_tla === false ? ' Nothing it holds is staked back into the Alliance.' : ''}</p>
           <div class="flow" id="tr-flow" role="img" aria-label="What became of the LP tokens that were sent, at today's prices">${bar}</div>
           <div class="scroll"><table class="tt" id="tr-status"><thead><tr><th>What became of it</th><th>Pools</th><th>Sent (today's prices)</th><th>Held now</th></tr></thead><tbody>${rows}</tbody></table></div>
-          <p class="sm" style="margin:.5rem 0 0">"Added to" pools hold more than the take sent there. The page shows the balances; it has not followed the transactions that moved them.</p></div>`; }
+          <p class="sm" style="margin:.5rem 0 0">"Added to" pools hold more than the take sent there. ${d.trace ? 'The transactions that moved them are in the next card.' : 'The page shows the balances; it has not followed the transactions that moved them.'}</p></div>`; }
+    const HOWTAG = { 'withdrawn through its pool': ['withdrawn', 'added'], 'sent to an account': ['sent to an account', 'moved'], 'sent to a contract': ['sent to a contract', ''], 'burned': ['burned', ''] }, KINDTAG = { 'sent on': ['sent on', 'moved'], 'swap': ['swapped', ''], 'liquidity added': ['liquidity added', 'kept'] };
+    const who = (w) => (/^account-/.test(String(w)) ? 'account ' + String(w).slice(8) : w === 'minted' ? 'newly minted' : w || '');
+    const lpName = (r) => { const n = String(r.name || ''); return !n || /^null\b/.test(n) ? 'unnamed' + n.replace(/^null/, '') : /^(cw20|native):/.test(n) ? nice(r.key || n) : n; }, isLp = (r) => /-|Skeleton|^unnamed|^LP token/.test(lpName(r));
+    const thing = (r) => (r.is_take_lp ? `<b>${esc(lpName(r))}</b>${isLp(r) && !/^LP token/.test(lpName(r)) ? ' LP' : ''}${r.amount != null && r.usd_today == null ? ` · ${amt(r.amount)}` : ''}` : `<b>${r.amount != null ? amt(r.amount) + ' ' : ''}${esc(r.name)}</b>`) + (r.usd_today != null ? ` <span>${usdK(r.usd_today)} today</span>` : ' <span>not valued</span>');
+    function traceCard(d) { const t = d.trace; if (!t || !Array.isArray(t.txs) || !t.txs.length) return ''; const mp = t.moved_pools || {}, rd = t.read || {};
+        const hows = (t.by_how || []).map((h) => `<tr><td><span class="tag ${(HOWTAG[h.how] || ['', ''])[1]}">${esc((HOWTAG[h.how] || [h.how])[0])}</span></td><td>${num(h.assets)}</td><td><b>${usdK(h.usd_today)}</b></td><td>${h.not_valued && h.not_valued.length ? num(h.not_valued.length) : '—'}</td><td>${h.accounts ? num(h.accounts) : '—'}</td></tr>`).join('');
+        const one = (x) => { const tags = x.kind === 'take' ? [...new Set(x.sent.filter((r) => r.how).map((r) => r.how))].map((h) => HOWTAG[h] || [h, '']) : [KINDTAG[x.kind] || [x.kind, '']];
+            const left = x.sent.map((r) => `${thing(r)}${r.how === 'withdrawn through its pool' ? '' : r.to ? ` <span>→ ${esc(who(r.to))}</span>` : ''}`).join('<br>'), back = x.received.map((r) => thing(r)).join('<br>');
+            return `<div class="trx" data-proposal="${esc(x.proposal || '')}" data-kind="${esc(x.kind)}"><div class="h"><b>${esc(day(x.day))}</b>${x.proposal ? `<span>proposal ${esc(x.proposal)}</span>` : ''}${tags.map((g) => `<span class="tag ${g[1]}">${esc(g[0])}</span>`).join('')}<a href="${EXPLORER}/tx/${esc(x.tx)}" target="_blank" rel="noopener">transaction</a></div>
+              ${x.title ? `<div class="ti">“${esc(x.title)}”</div>` : ''}<dl class="io">${left ? `<dt>Left</dt><dd>${left}</dd>` : ''}${back ? `<dt>Arrived</dt><dd>${back}</dd>` : ''}</dl></div>`; };
+        return `<div class="card" id="tr-trace"><div class="ft">What it did with what left</div>
+          <p class="sub" style="margin:.2rem 0 .5rem" id="tr-trace-lead">A DAO contract moves tokens only when a passed proposal is executed. All <b>${num(rd.transactions)}</b> of its executions to ${esc(day(rd.last))} were read; <b>${num(t.transactions_kept)}</b> move the take. They account for <b>${num(mp.with_the_transaction_found)} of the ${num(mp.on_the_tab)}</b> pools it no longer holds the take in (${usdK(mp.usd_today_found)} of ${usdK(mp.usd_today)} at today's prices).</p>
+          <div class="scroll"><table class="tt" id="tr-how-left"><thead><tr><th>How the take LP left</th><th>Tokens</th><th>Today's prices</th><th>Not valued</th><th>Accounts</th></tr></thead><tbody>${hows}</tbody></table></div>
+          <p class="sm" style="margin:.5rem 0 .2rem">An account is shown as a tag — the same account, the same tag — and the proposal number is the public record. The page does not say who an account belongs to or what it did next. LUNA released by a withdrawal joins the contract's other LUNA and is not followed further.</p>
+          <div id="tr-trace-list">${t.txs.map(one).join('')}</div></div>`; }
     function coinsCard(d) { const n = d.now; if (!n) return ''; const cs = n.coins.filter((c) => c.symbol);
         return `<div class="card" id="tr-coins"><div class="ft">Coins it holds</div><p class="sub" style="margin:.2rem 0 .5rem">Outside LP tokens, read ${esc(dayTime(n.at))}.</p><div class="scroll"><table class="tt"><thead><tr><th>Token</th><th>Amount</th><th>Worth now</th></tr></thead><tbody>${cs.map((c) => `<tr data-c="${esc(c.symbol)}"><td><b>${esc(c.symbol)}</b></td><td>${amt(c.amount)}</td><td>${c.usd == null ? '<span class="was">no price</span>' : usdK(c.usd)}</td></tr>`).join('')}</tbody></table></div>${n.coins.length > cs.length ? `<p class="sm" style="margin:.4rem 0 0">${num(n.coins.length - cs.length)} more token(s) the catalog does not know.</p>` : ''}</div>`; }
     function tokensCard(d) { const ts = d.tokens.filter((t) => t.usd_on_the_day + (t.usd_implied || 0) >= 500).slice(0, 14);
@@ -130,15 +147,17 @@
           <li><b>The amounts are the contracts' own.</b> Each of the four staking contracts keeps, per LP token, what the take rate has accrued (<span class="mono">taken</span>) and what it has sent to the take recipient (<span class="mono">harvested</span>). The page reads those counters as they stood at the start of every round since ${esc(day(d.first_day))} (${num(d.rounds)} rounds); what was sent in a round is the rise in <span class="mono">harvested</span>.</li>
           <li><b>Dollars are of the day.</b> An LP token sent in a round is valued as its share of the pool's two reserves at the start of that round, each at that day's price. That is not what it is worth today — both figures are shown.</li>
           <li><b>No price, no guess.</b> Where one side of a pool had no price that day it is counted as equal to the priced side and kept apart (the grey part of the bars). Where neither side had a price nothing is added. xASTRO is left out: its counter cannot be squared with the token's supply.</li>
-          <li><b>"Held now"</b> is the recipient's balance of each LP token, valued from the pool's reserves today. "Moved out" means it no longer holds that LP token — not where it went.</li>
+          <li><b>"Held now"</b> is the recipient's balance of each LP token, valued from the pool's reserves today. "Moved out" means it no longer holds that LP token.</li>
+          <li><b>What it did with what left</b> comes from the recipient's own transactions: every proposal execution was read once, and the ones that move the take are listed — a take LP leaving, liquidity being added, a swap, or a token released by an earlier withdrawal being sent on. Dollars there are today's, not of the day.</li>
           <li><b>Pace</b> is 10% of what is staked in active pools today. It moves with prices and with liquidity.</li>
-          <li><b>Not here:</b> what the recipient's DAO voted to do with the tokens, and any yield they earned after arriving.</li></ul>`; }
+          <li><b>Not here:</b> who an account belongs to, what an account did after receiving tokens, the recipient's other spending, and any yield the tokens earned after arriving.</li></ul>`; }
 
     function render() { const body = $('tr-body'); if (S.failed || !S.doc) { $('tr-hero').innerHTML = ''; body.innerHTML = `<div class="card"><p class="sub" style="margin:0" id="tr-wait">${S.failed ? 'The record could not be read right now. Nothing is shown in its place.' : 'Reading the record…'}</p></div>`; return; }
         const d = S.doc; $('tr-hero').innerHTML = hero(d);
         body.innerHTML = `<div class="two"><div class="card"><div class="ft">Sent each month</div><div class="key">${BUCKETS.map((b) => `<span style="--c:${BC[b]}">${BL[b]}</span>`).join('')}<span style="--c:#64748b">no price that day, counted as equal</span></div>${monthsChart(d.months)}</div>
             <div class="card"><div class="ft">Sent so far</div><div class="key"><span style="--c:#22d3ee">all of it</span><span style="--c:#64748b">the part with a price on the day</span></div>${cumChart(d.cumulative_weekly)}</div></div>
           <div class="two even">${whereCard(d)}<div>${coinsCard(d)}</div></div>
+          ${traceCard(d)}
           ${poolsCard(d)}
           <div class="two even">${tokensCard(d)}<div>${notCard(d)}<div class="card"><p class="sm" style="margin:0" id="tr-foot">History to ${esc(day(d.last_day))}${d.now ? `; balances read ${esc(dayTime(d.now.at))}` : ''}. Counts from the chain. The page says where the take is, not whether that is good or bad.</p></div></div></div>`;
         renderHow(d); }
@@ -149,6 +168,6 @@
     load();
 })();
 </script>
-<script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.0.0', revDate: '2026-12-13', page: 'tla-take-rate' });</script>
+<script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.1.0', revDate: '2026-12-13', page: 'tla-take-rate' });</script>
 </body>
 </html>
