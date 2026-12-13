@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 // gate-tla-whales.mjs — tla-whales.html against a REAL read (WHALES = tla-core tla-whales/current.json). Every expected figure
-// is taken from that file, never typed. Usage: NODE_PATH=… WHALES=<current.json> node gate-tla-whales.mjs
+// is taken from that file, never typed. Usage: NODE_PATH=… WHALES=<current.json> THENNOW=<then-now.json> node gate-tla-whales.mjs
+// (THENNOW = tla-core tla-whales/then-now.json, the Leaving & staying view, page 1.3.0)
 import { JSDOM } from 'jsdom'; import fs from 'fs'; import path from 'path';
 const here = path.dirname(new URL(import.meta.url).pathname); const { WHALES } = process.env; if (!WHALES) { console.error('WHALES required'); process.exit(1); }
-const DOC = JSON.parse(fs.readFileSync(WHALES, 'utf8')); const html = fs.readFileSync(path.join(here, 'tla-whales.html'), 'utf8');
+const DOC = JSON.parse(fs.readFileSync(WHALES, 'utf8')); if (!process.env.THENNOW) { console.error('THENNOW required'); process.exit(1); } const TN = JSON.parse(fs.readFileSync(process.env.THENNOW, 'utf8')); const html = fs.readFileSync(path.join(here, 'tla-whales.html'), 'utf8');
 let PASS = 0, FAIL = 0; const check = (n, ok, x) => { if (ok) { PASS++; console.log('  ✓ ' + n); } else { FAIL++; console.log('  ✗ ' + n + (x !== undefined ? '  ← ' + JSON.stringify(x).slice(0, 500) : '')); } };
 const num = (x, d = 0) => (Number(x) || 0).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
 const usd = (x) => (x == null ? '—' : '$' + num(x, Math.abs(x) < 100 ? 2 : 0)); const pc = (x) => num(x, x < 10 ? 2 : 1) + '%';
 const short = (a) => (a.length > 16 ? a.slice(0, 9) + '…' + a.slice(-5) : a);
-async function page(o = {}) { const doc = o.doc === undefined ? DOC : o.doc; const asked = [];
-  const fetchStub = async (u) => { const url = String(u).split('?')[0]; asked.push(url); if (/tla-whales\/current\.json$/.test(url)) return doc ? { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(doc)) } : { ok: false, status: 404 }; return { ok: false, status: 404 }; };
+async function page(o = {}) { const doc = o.doc === undefined ? DOC : o.doc, tn = o.tn === undefined ? TN : o.tn; const asked = [];
+  const fetchStub = async (u) => { const url = String(u).split('?')[0]; asked.push(url); if (/tla-whales\/current\.json$/.test(url)) return doc ? { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(doc)) } : { ok: false, status: 404 }; if (/tla-whales\/then-now\.json$/.test(url)) return tn ? { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(tn)) } : { ok: false, status: 404 }; return { ok: false, status: 404 }; };
   const dom = new JSDOM(html.replace(/<script[^>]*src=[^>]*><\/script>/g, '').replace(/<link[^>]*>/g, ''), { url: 'https://theadao.com/tla-whales.html' + (o.search || ''), runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(w) {
     w.SiteHeader = { mount(x) { w.__header = x; }, subnav(x) { w.__subnav = x; }, tlaTabs(a) { return [{ id: 'overview', active: a === 'overview' }]; } }; w.SiteFooter = { mount(x) { w.__footer = x; } }; w.fetch = fetchStub; w.__errors = []; w.addEventListener('error', (e) => w.__errors.push(String(e.message))); w.Element.prototype.scrollIntoView = function () { this.ownerDocument.defaultView.__scrolled = this; }; } });
   const w = dom.window; for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 10));
@@ -21,7 +22,7 @@ const valueOf = (h, P) => (P.staked_usd == null ? null : h.pct / 100 * P.staked_
 
 console.log('— A the page and its source —');
 const A = await page();
-check('no page error; it reads tla-core tla-whales/current.json and nothing else', A.w.__errors.length === 0 && A.asked.length === 1 && /raw\.githubusercontent\.com\/thealliancedao\/tla-core\/main\/tla-whales\/current\.json$/.test(A.asked[0]), [A.w.__errors, A.asked]);
+check('no page error; it reads tla-core tla-whales/current.json and then-now.json and nothing else', A.w.__errors.length === 0 && A.asked.length === 2 && A.asked.every((u) => /raw\.githubusercontent\.com\/thealliancedao\/tla-core\/main\/tla-whales\/(current|then-now)\.json$/.test(u)) && new Set(A.asked).size === 2, [A.w.__errors, A.asked]);
 check('the page has the place the site header draws into, ahead of the header script, and asks for the TLA tab bar', /<div id="site-header"><\/div>\s*<script src="\/lib\/site-header\.js/.test(html) && /SiteHeader\.subnav\(SiteHeader\.tlaTabs\('whales'\)\)/.test(html) && /site-header\.js\?v=1\.15\.0/.test(html));
 check('it says when the chain was read', A.text(A.$('wh-lead')).includes(new Date(DOC.capturedAt).toLocaleString('en-US', { timeZone: 'UTC', hour12: false, hour: '2-digit', minute: '2-digit' })) && /read from the chain/.test(A.text(A.$('wh-lead'))));
 check('the footer carries the page rev and its changelog key; the header knows the page', A.w.__footer && A.w.__footer.rev === A.wh.REV && A.w.__footer.page === 'tla-whales' && A.w.__header.page === 'tla-whales' && Array.isArray(A.w.__subnav));
@@ -231,5 +232,30 @@ console.log('— H failure, and the small print —');
   const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>')); const small = [...css.matchAll(/font-size:\s*([\d.]+)(rem|px)/g)].map((m) => (m[2] === 'rem' ? parseFloat(m[1]) * 16 : parseFloat(m[1]))).filter((v) => v < 13); const inl = [...html.matchAll(/font-size:\s*\.?([\d.]+)rem/g)].map((m) => parseFloat(m[0].replace(/[^\d.]/g, '')) * 16).filter((v) => v < 13);
   check('no text is set under 13px', small.length === 0 && inl.length === 0, [small, inl]);
   check('the page names no person and passes no verdict: it has no word for motive or blame', !/\b(scam|fraud|manipulat|insider|dump(ing|ed)?|rug)\b/i.test(html)); }
+
+console.log('— M leaving & staying (then-now.json) —');
+{ const usdK = (x) => { x = Number(x) || 0; const a = Math.abs(x); return (x < 0 ? '−' : '') + '$' + (a >= 1e6 ? num(a / 1e6, 2) + 'M' : a >= 1e4 ? num(a / 1e3, 0) + 'K' : a >= 1e3 ? num(a / 1e3, 1) + 'K' : num(a)); }; const p0 = (x) => (x == null ? '—' : num(x, 0) + '%');
+  const F = await page({ search: '?view=flow' }); const n = TN.now, H = TN.holders;
+  check('?view=flow opens the fourth tab, lit, with no page error', F.S.view === 'flow' && F.w.__errors.length === 0 && F.all('#wh-tabs .tab').length === 4 && F.text(F.d.querySelector('#wh-tabs .tab.on')) === 'Leaving & staying', F.w.__errors);
+  check('the headline is what is staked now, from the file', F.text(F.$('tn-big')) === usdK(n.staked_usd), F.text(F.$('tn-big')));
+  for (const win of ['d30', 'd90']) { if (win === 'd90') F.click(F.d.querySelector('[data-win="d90"]')); const w = TN[win], b = w.because, say = F.text(F.$('tn-say'));
+    check(`${win}: the sentence carries then, the change, the liquidity part, the price part and both rates`, [usdK(w.staked_usd), usdK(w.change_usd), usdK(b.liquidity_usd), usdK(b.price_usd), p0(w.apr_pct), p0(n.apr_pct)].every((x) => say.includes(x)) && say.includes(Math.round((Date.parse(n.d) - Date.parse(w.d)) / 864e5) + ' days ago'), say);
+    const down = [['liq', b.liquidity_usd], ['px', b.price_usd], ['drop', b.pools_dropped_usd]].filter((x) => x[1] < 0), tot = down.reduce((a, x) => a - x[1], 0), segs = F.all('#tn-why i');
+    check(`${win}: the bar has one piece per cause of the fall, each as wide as its share, and the parts add up to the change`, segs.length === down.length && segs.every((s, i) => s.className === down[i][0] && Math.abs(parseFloat(s.style.flex) - (-down[i][1] / tot)) < 0.0002) && Math.abs(b.liquidity_usd + b.price_usd + b.pools_dropped_usd + b.pools_joined_usd - w.change_usd) <= 2 && down.every((x) => F.text(F.$('tn-key')).includes(usdK(x[1]))), [segs.map((s) => s.style.flex), b]);
+    const tiles = F.all('#tn-tiles .tile').map((x) => F.text(x));
+    check(`${win}: tiles — rate now and then, rewards a week, accounts now and then, how many left / cut / stayed / added / new`, tiles.length === 4 && tiles[0].includes(p0(n.apr_pct)) && tiles[0].includes(p0(w.apr_pct)) && tiles[1].includes(usdK(n.weekly_rewards_usd)) && tiles[2].includes(num(H.now.accounts_n)) && tiles[2].includes(num(H.then.accounts_n)) && tiles[3].includes(num(H.moved.left) + ' left') && [H.moved.cut + ' cut', H.moved.same + ' about the same', H.moved.added + ' added', H.moved.new + ' new'].every((x) => tiles[3].includes(x)), tiles);
+    const want = TN.pools.filter((p) => p.now.usd >= 300), rows = F.all('#tn-pools tbody tr'); let ok = rows.length === want.length; const bad = [];
+    want.forEach((p, i) => { const c = rows[i] ? [...rows[i].children].map((x) => F.text(x)) : []; const o = p[win], lc = p.lp_change_pct[win], h = p.holders;
+      const good = rows[i] && rows[i].dataset.k === p.key && c[0].includes(p.name) && c[1] === usdK(p.now.usd) && (lc == null ? c[2] === 'not on the list then' : c[2] === (lc > 0 ? '+' : lc < 0 ? '−' : '') + num(Math.abs(lc), 0) + '%') && c[3].endsWith(p0(p.now.apr_pct)) && (!o || c[3].startsWith(p0(o.apr_pct) + ' →')) && (!h || (c[4].endsWith(String(h.now.n)) && c[5].endsWith(p0(h.now.top1_pct)) && (!h.then || (c[4].startsWith(h.then.n + ' →') && c[5].startsWith(p0(h.then.top1_pct) + ' →'))))) && (p.largest_holder_weekly_usd == null || c[6].startsWith(usdK(p.largest_holder_weekly_usd)));
+      if (!good) { ok = false; bad.push([p.name, c]); } });
+    check(`${win}: one row per pool with $300+ staked (${want.length}), largest first — staked, LP change, rate then → now, accounts, largest share, its rewards`, ok && want.every((p, i) => !i || want[i - 1].now.usd >= p.now.usd), bad.slice(0, 2)); }
+  check('both charts are drawn from the series: a point per row, first and last day on the axis', ['tn-ch-staked', 'tn-ch-apr'].every((id) => { const s = F.$(id); return s && s.querySelectorAll('circle.pt').length === TN.series.length && s.querySelectorAll('path').length === (id === 'tn-ch-staked' ? 2 : 1) && !/NaN|undefined/.test(s.innerHTML); }));
+  const conc = F.text(F.$('tn-conc')), grp = F.all('#tn-groups tbody tr').map((r) => [...r.children].map((x) => F.text(x)));
+  check('concentration: largest 1 · 5 · 10 then and now, and of the weekly rewards', [H.then.top_pct, H.now.top_pct, H.rewards_now.top_pct].every((a) => conc.includes(a.map(p0).join(' · '))), conc);
+  check('by verified label: one row per label, then and now, in the file\'s order — and no account anywhere in the view', grp.length === H.groups.length && H.groups.every((g, i) => grp[i][0] === (g.label === 'no label' ? 'No label' : g.label) && grp[i][1] === usdK(g.then_usd) && grp[i][2] === usdK(g.now_usd)) && !/terra1[0-9a-z]{20,}/.test(F.$('wh-body').innerHTML.replace(/data-(k|pool)="[^"]*"/g, '')), grp);
+  check('it says the day of the figures, when holders were read, and that it gives no reason', F.text(F.$('tn-foot')).includes('does not say why anyone moved') && F.text(F.$('tn-foot')).includes(new Date(TN.as_of + 'T00:00:00Z').toLocaleString('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })));
+  const row = F.d.querySelector('#tn-pools a[data-pool]'); F.click(row); check('tapping a pool opens that pool\'s holders', F.S.view === 'pool' && F.S.pool === row.dataset.pool && !!F.$('wh-pool'));
+  const G = await page({ search: '?view=flow', tn: null }); check('then-now.json missing → the view says so and shows no figure; the other views still work', !!G.$('tn-none') && !G.$('tn-big') && G.w.__errors.length === 0 && (G.click(G.d.querySelector('[data-view="pool"]')), !!G.$('wh-pool')));
+  const bad = JSON.parse(JSON.stringify(TN)); bad.pools[0].now.apr_pct = 4321; const B2 = await page({ search: '?view=flow', tn: bad }); check('planted: a changed rate in the file is the rate on the page (nothing typed)', B2.text(B2.d.querySelector('#tn-pools tbody tr')).includes('4,321%')); }
 
 console.log(`\n=== PAGE GATE (tla-whales): ${PASS} passed, ${FAIL} failed ===`); process.exit(FAIL ? 1 : 0);
