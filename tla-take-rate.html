@@ -66,7 +66,7 @@
 <script>
 (function () {
     'use strict';
-    const REV = '1.1.0', REV_DATE = '2026-12-13';   // 1.1.0 (owner, 13 Dec: "next step please" — trace what the recipient did with the LP that moved out): a card "What it did with what left" from current.json's `trace` — the recipient's own transactions that move the take, by proposal: what left, how (withdrawn through its pool · sent to an account), what came back, what was added. An account is a tag, never an address. 1.0.0 (owner, 12 Dec 2026: "how much was earned from the LPs for the chain … paint picture of what it has looked like over time and what current balances are"): the take rate from the staking contracts' own counters — sent since Sept 2024 valued on the day, month by month and by bucket, in tokens, pool by pool, and what the recipient holds today. Reads tla-core tla-take-rate/current.json only.
+    const REV = '1.2.0', REV_DATE = '2026-12-13';   // 1.2.0 (owner, 13 Dec: "we can just run it in the public repo … all these things are being brought to light"): under the trace, "What the account it was sent to did next" from `trace.followed` — received, sent back to the take recipient, bridged out of Terra, not moved yet, and its steps; xASTRO is shown as bridged out (the destination is the chain's IBC module, not an account). 1.1.0 (owner, 13 Dec: "next step please" — trace what the recipient did with the LP that moved out): a card "What it did with what left" from current.json's `trace` — the recipient's own transactions that move the take, by proposal: what left, how (withdrawn through its pool · sent to an account), what came back, what was added. An account is a tag, never an address. 1.0.0 (owner, 12 Dec 2026: "how much was earned from the LPs for the chain … paint picture of what it has looked like over time and what current balances are"): the take rate from the staking contracts' own counters — sent since Sept 2024 valued on the day, month by month and by bucket, in tokens, pool by pool, and what the recipient holds today. Reads tla-core tla-take-rate/current.json only.
     const CORE = 'https://raw.githubusercontent.com/thealliancedao/tla-core/main', EXPLORER = 'https://chainsco.pe/terra2';
     const BUCKETS = ['stable', 'project', 'bluechip', 'single'], BL = { stable: 'Stable', project: 'Project', bluechip: 'Bluechip', single: 'Single' }, BC = { stable: '#22d3ee', project: '#a78bfa', bluechip: '#fbbf24', single: '#34d399' };
     const S = { doc: null, failed: false, sort: 'sent', all: false, now: null };
@@ -114,10 +114,25 @@
           <div class="flow" id="tr-flow" role="img" aria-label="What became of the LP tokens that were sent, at today's prices">${bar}</div>
           <div class="scroll"><table class="tt" id="tr-status"><thead><tr><th>What became of it</th><th>Pools</th><th>Sent (today's prices)</th><th>Held now</th></tr></thead><tbody>${rows}</tbody></table></div>
           <p class="sm" style="margin:.5rem 0 0">"Added to" pools hold more than the take sent there. ${d.trace ? 'The transactions that moved them are in the next card.' : 'The page shows the balances; it has not followed the transactions that moved them.'}</p></div>`; }
-    const HOWTAG = { 'withdrawn through its pool': ['withdrawn', 'added'], 'sent to an account': ['sent to an account', 'moved'], 'sent to a contract': ['sent to a contract', ''], 'burned': ['burned', ''] }, KINDTAG = { 'sent on': ['sent on', 'moved'], 'swap': ['swapped', ''], 'liquidity added': ['liquidity added', 'kept'] };
+    const HOWTAG = { 'bridged out of Terra': ['bridged out of Terra', ''], 'withdrawn through its pool': ['withdrawn', 'added'], 'sent to an account': ['sent to an account', 'moved'], 'sent to a contract': ['sent to a contract', ''], 'burned': ['burned', ''] }, KINDTAG = { 'sent on': ['sent on', 'moved'], 'swap': ['swapped', ''], 'liquidity added': ['liquidity added', 'kept'] };
     const who = (w) => (/^account-/.test(String(w)) ? 'account ' + String(w).slice(8) : w === 'minted' ? 'newly minted' : w || '');
     const lpName = (r) => { const n = String(r.name || ''); return !n || /^null\b/.test(n) ? 'unnamed' + n.replace(/^null/, '') : /^(cw20|native):/.test(n) ? nice(r.key || n) : n; }, isLp = (r) => /-|Skeleton|^unnamed|^LP token/.test(lpName(r));
     const thing = (r) => (r.is_take_lp ? `<b>${esc(lpName(r))}</b>${isLp(r) && !/^LP token/.test(lpName(r)) ? ' LP' : ''}${r.amount != null && r.usd_today == null ? ` · ${amt(r.amount)}` : ''}` : `<b>${r.amount != null ? amt(r.amount) + ' ' : ''}${esc(r.name)}</b>`) + (r.usd_today != null ? ` <span>${usdK(r.usd_today)} today</span>` : ' <span>not valued</span>');
+    const WHATTAG = { 'sent back to the take recipient': 'kept', 'bridged out of Terra': 'moved', 'withdrew liquidity': 'added', 'swapped': '', 'supplied to a contract': 'moved', 'sent to an account': 'moved', 'sent to a contract': 'moved' };
+    function followCard(d) { const f = d.trace && d.trace.followed; if (!f || !Array.isArray(f.steps)) return ''; const rc = f.received_from_the_take_recipient || {}, bk = f.sent_back_to_the_take_recipient || {}, br = f.bridged_out_of_terra || {}, el = f.sent_elsewhere_on_terra || {}, wt = f.received_and_not_moved_since || [], wu = wt.reduce((a, x) => a + (x.usd_today || 0), 0);
+        const toks = (o) => (o.tokens || []).filter((t) => t.usd_today >= 1).map((t) => `${amt(t.amount)} ${esc(t.what)}`).join(' · ');
+        const part = (r) => (r.from_the_take_at_most != null ? ` <span>(at most ${amt(r.from_the_take_at_most)} of it from the take)</span>` : '');
+        const one = (x) => `<div class="trx" data-what="${esc(x.what)}"><div class="h"><b>${esc(day(x.day))}</b><span class="tag ${WHATTAG[x.what] || ''}">${esc(x.what)}${x.to_chain ? ' · to ' + esc(x.to_chain) : ''}</span><a href="${EXPLORER}/tx/${esc(x.tx)}" target="_blank" rel="noopener">transaction</a></div>
+              <dl class="io"><dt>Out</dt><dd>${x.out.map((r) => thing(r) + part(r)).join('<br>')}</dd>${x.in.length ? `<dt>In</dt><dd>${x.in.map((r) => thing(r)).join('<br>')}</dd>` : ''}</dl></div>`;
+        return `<div class="card" id="tr-follow"><div class="ft">What the account it was sent to did next</div>
+          <p class="sub" style="margin:.2rem 0 .5rem" id="tr-follow-lead">${esc(who(f.account))} — the one the proposals' titles call the "Operations Wallet" — received tokens from the take recipient ${num(rc.times)} times, ${esc(day(rc.first))} to ${esc(day(rc.last))}: <b>${usdK(rc.usd_today)}</b> at today's prices. Its own ${num(f.read.transactions)} transactions since were read.</p>
+          <div class="tiles" id="tr-follow-tiles">
+            <div class="tile"><div class="k">Sent back to the take recipient</div><div class="v up">${usdK(bk.usd_today)}</div><div class="s">${toks(bk) || '—'}</div></div>
+            <div class="tile"><div class="k">Bridged out of Terra</div><div class="v">${usdK(br.usd_today)}</div><div class="s">${toks(br) || '—'}</div></div>
+            <div class="tile"><div class="k">Sent elsewhere on Terra</div><div class="v">${usdK(el.usd_today)}</div><div class="s">${toks(el) || 'nothing that can have come from the take'}</div></div>
+            <div class="tile"><div class="k">Received, not moved since</div><div class="v">${usdK(wu)}</div><div class="s">${wt.length ? wt.map((x) => esc(day(x.day))).join(' · ') : '—'}</div></div></div>
+          <p class="sm" style="margin:.6rem 0 .2rem">The account holds tokens from other sources too, and a token is not marked by where it came from. Each move is counted as the take's first, so these sums are the <b>most</b> that can have come from the take. What happens on another chain after a bridge, and what comes back over one, is not followed. Dollars are today's.</p>
+          <details class="fold" style="margin-top:.4rem"><summary><span class="ft" style="font-size:1rem">Its ${num(f.steps.length)} steps</span><span class="sm">withdrawals, swaps, bridges, returns</span></summary><div id="tr-follow-list">${f.steps.map(one).join('')}</div></details></div>`; }
     function traceCard(d) { const t = d.trace; if (!t || !Array.isArray(t.txs) || !t.txs.length) return ''; const mp = t.moved_pools || {}, rd = t.read || {};
         const hows = (t.by_how || []).map((h) => `<tr><td><span class="tag ${(HOWTAG[h.how] || ['', ''])[1]}">${esc((HOWTAG[h.how] || [h.how])[0])}</span></td><td>${num(h.assets)}</td><td><b>${usdK(h.usd_today)}</b></td><td>${h.not_valued && h.not_valued.length ? num(h.not_valued.length) : '—'}</td><td>${h.accounts ? num(h.accounts) : '—'}</td></tr>`).join('');
         const one = (x) => { const tags = x.kind === 'take' ? [...new Set(x.sent.filter((r) => r.how).map((r) => r.how))].map((h) => HOWTAG[h] || [h, '']) : [KINDTAG[x.kind] || [x.kind, '']];
@@ -127,7 +142,7 @@
         return `<div class="card" id="tr-trace"><div class="ft">What it did with what left</div>
           <p class="sub" style="margin:.2rem 0 .5rem" id="tr-trace-lead">A DAO contract moves tokens only when a passed proposal is executed. All <b>${num(rd.transactions)}</b> of its executions to ${esc(day(rd.last))} were read; <b>${num(t.transactions_kept)}</b> move the take. They account for <b>${num(mp.with_the_transaction_found)} of the ${num(mp.on_the_tab)}</b> pools it no longer holds the take in (${usdK(mp.usd_today_found)} of ${usdK(mp.usd_today)} at today's prices).</p>
           <div class="scroll"><table class="tt" id="tr-how-left"><thead><tr><th>How the take LP left</th><th>Tokens</th><th>Today's prices</th><th>Not valued</th><th>Accounts</th></tr></thead><tbody>${hows}</tbody></table></div>
-          <p class="sm" style="margin:.5rem 0 .2rem">An account is shown as a tag — the same account, the same tag — and the proposal number is the public record. The page does not say who an account belongs to or what it did next. LUNA released by a withdrawal joins the contract's other LUNA and is not followed further.</p>
+          <p class="sm" style="margin:.5rem 0 .2rem">An account is shown as a tag — the same account, the same tag — and the proposal number is the public record. The page does not say who an account belongs to. xASTRO went to the chain's IBC bridge — it left Terra, it was not paid to an account. LUNA released by a withdrawal joins the contract's other LUNA and is not followed further.</p>
           <div id="tr-trace-list">${t.txs.map(one).join('')}</div></div>`; }
     function coinsCard(d) { const n = d.now; if (!n) return ''; const cs = n.coins.filter((c) => c.symbol);
         return `<div class="card" id="tr-coins"><div class="ft">Coins it holds</div><p class="sub" style="margin:.2rem 0 .5rem">Outside LP tokens, read ${esc(dayTime(n.at))}.</p><div class="scroll"><table class="tt"><thead><tr><th>Token</th><th>Amount</th><th>Worth now</th></tr></thead><tbody>${cs.map((c) => `<tr data-c="${esc(c.symbol)}"><td><b>${esc(c.symbol)}</b></td><td>${amt(c.amount)}</td><td>${c.usd == null ? '<span class="was">no price</span>' : usdK(c.usd)}</td></tr>`).join('')}</tbody></table></div>${n.coins.length > cs.length ? `<p class="sm" style="margin:.4rem 0 0">${num(n.coins.length - cs.length)} more token(s) the catalog does not know.</p>` : ''}</div>`; }
@@ -150,7 +165,8 @@
           <li><b>"Held now"</b> is the recipient's balance of each LP token, valued from the pool's reserves today. "Moved out" means it no longer holds that LP token.</li>
           <li><b>What it did with what left</b> comes from the recipient's own transactions: every proposal execution was read once, and the ones that move the take are listed — a take LP leaving, liquidity being added, a swap, or a token released by an earlier withdrawal being sent on. Dollars there are today's, not of the day.</li>
           <li><b>Pace</b> is 10% of what is staked in active pools today. It moves with prices and with liquidity.</li>
-          <li><b>Not here:</b> who an account belongs to, what an account did after receiving tokens, the recipient's other spending, and any yield the tokens earned after arriving.</li></ul>`; }
+          <li><b>What the account did next</b> comes from that account's own transactions on Terra, read once. Only moves of tokens the take recipient sent it, or tokens those moves released, are listed.</li>
+          <li><b>Not here:</b> who an account belongs to, what happens on other chains, the recipient's other spending, and any yield the tokens earned after arriving.</li></ul>`; }
 
     function render() { const body = $('tr-body'); if (S.failed || !S.doc) { $('tr-hero').innerHTML = ''; body.innerHTML = `<div class="card"><p class="sub" style="margin:0" id="tr-wait">${S.failed ? 'The record could not be read right now. Nothing is shown in its place.' : 'Reading the record…'}</p></div>`; return; }
         const d = S.doc; $('tr-hero').innerHTML = hero(d);
@@ -158,6 +174,7 @@
             <div class="card"><div class="ft">Sent so far</div><div class="key"><span style="--c:#22d3ee">all of it</span><span style="--c:#64748b">the part with a price on the day</span></div>${cumChart(d.cumulative_weekly)}</div></div>
           <div class="two even">${whereCard(d)}<div>${coinsCard(d)}</div></div>
           ${traceCard(d)}
+          ${followCard(d)}
           ${poolsCard(d)}
           <div class="two even">${tokensCard(d)}<div>${notCard(d)}<div class="card"><p class="sm" style="margin:0" id="tr-foot">History to ${esc(day(d.last_day))}${d.now ? `; balances read ${esc(dayTime(d.now.at))}` : ''}. Counts from the chain. The page says where the take is, not whether that is good or bad.</p></div></div></div>`;
         renderHow(d); }
@@ -168,6 +185,6 @@
     load();
 })();
 </script>
-<script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.1.0', revDate: '2026-12-13', page: 'tla-take-rate' });</script>
+<script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.2.0', revDate: '2026-12-13', page: 'tla-take-rate' });</script>
 </body>
 </html>
