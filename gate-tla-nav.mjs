@@ -18,7 +18,7 @@ const LIB = src('lib/site-header.js');
 // ---------------------------------------------------------------- A · the list and the bar it draws
 console.log('— A the one list, and the bar the lib draws from it —');
 const H = realHeader();
-check('the list is the owner\'s seven in the owner\'s order, then Whales (the eighth, 27 Nov)', H.TLA_TABS.length === 8 && H.TLA_TABS[7].id === 'whales' && H.TLA_TABS[7].href === 'tla-whales.html' && H.TLA_TABS.map((t) => t.label).join(' · ') === TLA_BAR.join(' · '), H.TLA_TABS.map((t) => t.label));
+check('the list is the owner\'s seven in the owner\'s order, then Whales (the eighth, 27 Nov) and Take Rate (the ninth, 13 Dec)', H.TLA_TABS.length === 9 && H.TLA_TABS[7].id === 'whales' && H.TLA_TABS[7].href === 'tla-whales.html' && H.TLA_TABS[8].id === 'takerate' && H.TLA_TABS[8].href === 'tla-take-rate.html' && H.TLA_TABS.map((t) => t.label).join(' · ') === TLA_BAR.join(' · '), H.TLA_TABS.map((t) => t.label));
 check('no Pools, no Docs, no TLA Stats tab in the list', !H.TLA_TABS.some((t) => /pools|docs|^tla$/i.test(t.id) || /^(Pools|Docs|LP Stats|TLA Stats)$/.test(t.label)));
 check('Vote Simulator opens the Vote Market planner; PD Watch and LP Grades are sections of TLA Stats; Contract Watch is its own page', TLA_HREF.votesim === 'vote-market.html' && H.TLA_TABS.find((t) => t.id === 'votesim').href === 'vote-market.html' && H.TLA_TABS.find((t) => t.id === 'pdwatch').href === 'tla-stats.html#pdwatch' && H.TLA_TABS.find((t) => t.id === 'grades').href === 'tla-stats.html#grades' && H.TLA_TABS.find((t) => t.id === 'watch').href === 'contract-watch.html');
 check('every tab\'s page exists in the site folder', H.TLA_TABS.every((t) => fs.existsSync(path.join(here, t.href.split('#')[0]))), H.TLA_TABS.map((t) => t.href));

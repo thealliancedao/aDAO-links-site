@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TLA Take Rate | Alliance DAO</title>
+<meta name="description" content="The Terra Liquidity Alliance take rate: what it has collected from staked liquidity since September 2024, month by month and pool by pool, where it was sent and what is held there today — read from the chain.">
+<meta property="og:title" content="TLA Take Rate — what it collected and where it is">
+<meta property="og:description" content="10% a year of every LP staked in the Liquidity Alliance: how much that has been, in tokens and dollars, and what the recipient holds today.">
+<link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { font-family: 'Outfit', sans-serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  :root { --bg: #0a0b0f; --card: rgba(255,255,255,.03); --line: rgba(255,255,255,.08); --ink: #f1f5f9; --ink2: #a3b1c6; --ink3: #7c8aa0; --cyan: #22d3ee; --amber: #fbbf24; --up: #34d399; --down: #f87171; --violet: #a78bfa; --b-stable: #22d3ee; --b-project: #a78bfa; --b-bluechip: #fbbf24; --b-single: #34d399; --b-implied: #64748b; }
+  body { background: var(--bg); color: var(--ink); min-height: 100vh; font-size: 16px; line-height: 1.45; }
+  .bg-mesh { position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse 80% 50% at 20% 30%, rgba(6,182,212,.10), transparent), radial-gradient(ellipse 60% 40% at 85% 70%, rgba(167,139,250,.06), transparent); }
+  .tr-wrap { margin: 0 auto; padding: 1rem clamp(.75rem, 1.4vw, 2rem) 3rem; max-width: 1500px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.1rem; margin-bottom: .9rem; }
+  main.tr-wrap h1 { font-size: 1.6rem; font-weight: 800; line-height: 1.2; margin: 0; }
+  .sub { color: var(--ink2); font-size: .95rem; margin: 0 0 .7rem; } .sm { font-size: .88rem; color: var(--ink2); } .was { color: var(--ink3); } .up { color: var(--up); } .down { color: var(--down); }
+  .ft { font-size: 1.15rem; font-weight: 700; }
+  .hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.4rem; margin-top: .7rem; } .hero .big { font-size: 2.6rem; font-weight: 800; line-height: 1.05; } .hero .say { font-size: 1.08rem; color: var(--ink2); flex: 1 1 26rem; } .hero .say b { color: var(--ink); }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .5rem; margin: .8rem 0 0; } .tile { border: 1px solid var(--line); border-radius: 12px; padding: .5rem .7rem; background: rgba(255,255,255,.02); min-width: 0; }
+  .tile .k { font-size: .82rem; letter-spacing: .05em; text-transform: uppercase; color: var(--ink2); font-weight: 600; } .tile .v { font-size: 1.4rem; font-weight: 700; line-height: 1.25; } .tile .s { font-size: .86rem; color: var(--ink2); overflow-wrap: anywhere; }
+  .two { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: .9rem; } .two.even { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .key { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; font-size: .93rem; color: var(--ink2); margin: .3rem 0 .4rem; } .key span:before { content: ''; display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-right: .4rem; vertical-align: -1px; background: var(--c, #888); }
+  svg.ch { display: block; width: 100%; height: auto; overflow: visible; } svg.ch text { fill: var(--ink2); font-size: 14px; } svg.ch .gl { stroke: rgba(255,255,255,.07); } svg.ch .hit { fill: transparent; } svg.ch .hit:hover { fill: rgba(255,255,255,.10); }
+  .flow { display: flex; height: 34px; border-radius: 8px; overflow: hidden; gap: 2px; margin: .5rem 0 .35rem; } .flow i { display: block; min-width: 3px; }
+  .tt { width: 100%; border-collapse: collapse; font-size: .96rem; } .tt th { text-align: right; font-size: .82rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink2); font-weight: 600; padding: .3rem .5rem; border-bottom: 1px solid var(--line); white-space: nowrap; } .tt td { text-align: right; padding: .42rem .5rem; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap; } .tt th:first-child, .tt td:first-child { text-align: left; white-space: normal; } .tt tr:hover td { background: rgba(255,255,255,.03); } .scroll { overflow-x: auto; }
+  .tag { display: inline-block; font-size: .82rem; font-weight: 600; padding: .02rem .5rem; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--ink2); } .tag.kept { background: rgba(52,211,153,.14); color: #6ee7b7; } .tag.added { background: rgba(34,211,238,.14); color: #67e8f9; } .tag.moved { background: rgba(251,191,36,.14); color: #fcd34d; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; } .seg button { background: none; border: 0; color: var(--ink2); font: inherit; font-size: .92rem; padding: .25rem .8rem; cursor: pointer; } .seg button.on { background: rgba(34,211,238,.14); color: var(--ink); }
+  .who { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-size: 1.02rem; } .who a { color: #67e8f9; text-decoration: none; } .who a:hover { text-decoration: underline; }
+  details.fold > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; } details.fold > summary::-webkit-details-marker { display: none; } details.fold > summary:before { content: '\25B8'; color: var(--cyan); font-size: 1.1rem; } details.fold[open] > summary:before { content: '\25BE'; } details.fold[open] > summary { margin-bottom: .7rem; }
+  #tr-how li { margin: .25rem 0 .25rem 1.1rem; list-style: disc; color: var(--ink2); } #tr-how b { color: var(--ink); }
+  @media (max-width: 1000px) { .two, .two.even { grid-template-columns: minmax(0,1fr); gap: 0; } .tiles { grid-template-columns: repeat(2, minmax(0,1fr)); } .hero .big { font-size: 2.1rem; } }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div id="site-header"></div>
+<script src="/lib/site-header.js?v=1.16.0"></script>
+<script>SiteHeader.mount({ page: 'tla-take-rate' }); SiteHeader.subnav(SiteHeader.tlaTabs('takerate'));   // the TLA tab bar, Take Rate lit (header 1.16.0)</script>
+
+<main class="tr-wrap">
+  <div class="card" id="tr-head">
+    <h1>TLA Take Rate — what it collected and where it is</h1>
+    <p class="sub" style="margin:.3rem 0 0" id="tr-lead">Every LP staked in the Liquidity Alliance gives up 10% a year. The staking contracts send it, as LP tokens, to one address. This page adds it up from the contracts' own counters.</p>
+    <div id="tr-hero"></div>
+  </div>
+  <div id="tr-body"><div class="card"><p class="sub" style="margin:0" id="tr-wait">Reading the record…</p></div></div>
+  <details class="card fold"><summary><span class="ft">How this is counted, and what it leaves out</span><span class="sm">read this before quoting a figure</span></summary><div id="tr-how"></div></details>
+</main>
+
+<script src="/lib/cron-registry.js"></script>
+<script src="/lib/site-footer.js"></script>
+<script>
+(function () {
+    'use strict';
+    const REV = '1.0.0', REV_DATE = '2026-12-13';   // 1.0.0 (owner, 12 Dec 2026: "how much was earned from the LPs for the chain … paint picture of what it has looked like over time and what current balances are"): the take rate from the staking contracts' own counters — sent since Sept 2024 valued on the day, month by month and by bucket, in tokens, pool by pool, and what the recipient holds today. Reads tla-core tla-take-rate/current.json only.
+    const CORE = 'https://raw.githubusercontent.com/thealliancedao/tla-core/main', EXPLORER = 'https://chainsco.pe/terra2';
+    const BUCKETS = ['stable', 'project', 'bluechip', 'single'], BL = { stable: 'Stable', project: 'Project', bluechip: 'Bluechip', single: 'Single' }, BC = { stable: '#22d3ee', project: '#a78bfa', bluechip: '#fbbf24', single: '#34d399' };
+    const S = { doc: null, failed: false, sort: 'sent', all: false, now: null };
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const num = (x, d = 0) => (Number(x) || 0).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+    const usdK = (x) => { if (x == null) return '—'; x = Number(x) || 0; const a = Math.abs(x); return (x < 0 ? '−' : '') + '$' + (a >= 1e6 ? num(a / 1e6, 2) + 'M' : a >= 1e4 ? num(a / 1e3, 0) + 'K' : a >= 1e3 ? num(a / 1e3, 1) + 'K' : num(a)); };
+    const amt = (x) => { x = Number(x) || 0; return x >= 1e9 ? num(x / 1e9, 2) + 'B' : x >= 1e6 ? num(x / 1e6, 2) + 'M' : x >= 1e4 ? num(x / 1e3, 0) + 'K' : x >= 100 ? num(x) : num(x, 2); };
+    const pc = (x) => (x == null ? '—' : num(x, 0) + '%');
+    const short = (a) => (a && a.length > 16 ? a.slice(0, 9) + '…' + a.slice(-5) : a || '');
+    const day = (iso) => new Date(String(iso).slice(0, 10) + 'T00:00:00Z').toLocaleString('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+    const month = (m) => { const d = new Date(m + '-01T00:00:00Z'); return d.toLocaleString('en-US', { timeZone: 'UTC', month: 'short' }) + ' ’' + String(d.getUTCFullYear()).slice(2); };
+    const nice = (k) => { const b = String(k || '').replace(/^(cw20|native):/, ''); const m = b.match(/^factory\/(terra1[0-9a-z]+)\/(.+)$/); const a = m ? m[1] : b; return (m ? 'LP token ' : '') + (a.length > 16 ? a.slice(0, 9) + '…' + a.slice(-5) : a); };
+    const dayTime = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: 'UTC', hour12: false, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' UTC';
+    const total = (d) => d.totals.usd_with_implied;
+
+    function monthsChart(ms) { const W = 760, H = 250, L = 56, R = 8, T = 10, B = 28, n = ms.length, bw = (W - L - R) / n; const tot = (m) => m.usd_all + (m.usd_implied || 0), max = Math.max(...ms.map(tot)) * 1.08 || 1, y = (v) => T + (H - T - B) * (1 - v / max);
+        const ticks = [0, max / 2, max].map((v) => `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 5}" text-anchor="end">${usdK(v)}</text>`).join('');
+        const bars = ms.map((m, i) => { let acc = 0, x = L + i * bw + 1.5, w = Math.max(2, bw - 3); const segs = [...BUCKETS.map((b) => [b, m.usd[b] || 0, BC[b]]), ['implied', m.usd_implied || 0, '#64748b']].filter((s) => s[1] > 0).map(([b, v, c]) => { const y1 = y(acc + v), h = y(acc) - y1 - (acc ? 2 : 0); acc += v; return h > 0 ? `<rect data-b="${b}" x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}"/>` : ''; }).join('');
+            return `<g data-m="${m.m}">${segs}<rect class="hit" x="${(L + i * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${H - T - B}"><title>${esc(month(m.m))} — ${usdK(tot(m))}: ${BUCKETS.filter((b) => m.usd[b]).map((b) => BL[b] + ' ' + usdK(m.usd[b])).join(' · ')}${m.usd_implied ? ' · no price that day, counted as equal ' + usdK(m.usd_implied) : ''}</title></rect></g>`; }).join('');
+        const labs = ms.map((m, i) => (i % Math.ceil(n / 7) === 0 || i === n - 1 ? `<text x="${(L + i * bw + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(month(m.m))}</text>` : '')).join('');
+        return `<svg class="ch" id="tr-ch-months" viewBox="0 0 ${W} ${H}" role="img" aria-label="Take sent each month, by bucket, ${esc(month(ms[0].m))} to ${esc(month(ms[n - 1].m))}">${ticks}${bars}${labs}</svg>`; }
+    function cumChart(rows) { const W = 560, H = 250, L = 56, R = 14, T = 10, B = 28, n = rows.length, xs = rows.map((_, i) => L + i * (W - L - R) / Math.max(1, n - 1)), max = rows[n - 1][2] * 1.06 || 1, y = (v) => T + (H - T - B) * (1 - v / max);
+        const ticks = [0, max / 2, max].map((v) => `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 5}" text-anchor="end">${usdK(v)}</text>`).join('');
+        const path = (k) => rows.map((r, i) => (i ? 'L' : 'M') + xs[i].toFixed(1) + ' ' + y(r[k]).toFixed(1)).join(' ');
+        const labs = [0, Math.floor((n - 1) / 2), n - 1].map((i) => `<text x="${xs[i]}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(month(rows[i][0].slice(0, 7)))}</text>`).join('');
+        const hit = rows.map((r, i) => `<rect class="hit" x="${(xs[i] - 2).toFixed(1)}" y="${T}" width="4" height="${H - T - B}"><title>Week of ${esc(day(r[0]))} — ${usdK(r[2])} so far (${usdK(r[1])} with a price on the day)</title></rect>`).join('');
+        return `<svg class="ch" id="tr-ch-cum" viewBox="0 0 ${W} ${H}" role="img" aria-label="Take sent so far, ${esc(day(rows[0][0]))} to ${esc(day(rows[n - 1][0]))}">${ticks}<path d="${path(1)}" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"/><path d="${path(2)}" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round"/><circle cx="${xs[n - 1]}" cy="${y(rows[n - 1][2])}" r="4" fill="#22d3ee" stroke="#0a0b0f" stroke-width="2"/>${labs}${hit}</svg>`; }
+
+    const STAT = { 'kept': ['kept', 'kept'], 'added to': ['added to', 'added'], 'part moved': ['part moved', 'moved'], 'moved out': ['moved out', 'moved'], 'not from the take': ['not from the take', ''] };
+    function hero(d) { const n = d.now, t = d.totals, ms = d.months, full = ms.slice(-4, -1), avg = full.length ? full.reduce((a, m) => a + m.usd_all + (m.usd_implied || 0), 0) / full.length : null;
+        return `<div class="hero"><div><div class="big" id="tr-big">${usdK(total(d))}</div><div class="sm">sent since ${esc(day(d.first_day))}, valued on the day</div></div>
+            <div class="say" id="tr-say"><b>${usdK(t.usd_on_the_day)}</b> had a price on the day it was sent; <b>${usdK(t.usd_implied)}</b> is pool sides with no price that day, counted as equal to the other side.${n ? ` At today's prices everything sent would be worth <b>${usdK(n.everything_sent_at_todays_prices_usd)}</b>. The recipient holds <b>${usdK(n.held_as_lp_usd)}</b> in LP tokens and <b>${usdK(n.held_coins_usd)}</b> in coins.` : ''}</div></div>
+          <div class="tiles" id="tr-tiles">
+            <div class="tile"><div class="k">A month, lately</div><div class="v">${usdK(avg)}</div><div class="s">${full.length ? `average of ${esc(month(full[0].m))}–${esc(month(full[full.length - 1].m))}` : ''}</div></div>
+            <div class="tile"><div class="k">Pace now</div><div class="v">${n ? usdK(n.pace_usd_a_year) : '—'}<span class="sm"> a year</span></div><div class="s">${n ? `10% of ${usdK(n.staked_in_active_pools_usd)} staked` : ''}</div></div>
+            <div class="tile"><div class="k">Accrued, not sent yet</div><div class="v">${n ? usdK(n.accrued_not_sent_usd) : '—'}</div><div class="s">sent out every four hours</div></div>
+            <div class="tile"><div class="k">Highest month</div><div class="v">${(() => { const m = ms.reduce((a, b) => (b.usd_all + (b.usd_implied || 0) > a.usd_all + (a.usd_implied || 0) ? b : a)); return usdK(m.usd_all + (m.usd_implied || 0)); })()}</div><div class="s">${(() => { const m = ms.reduce((a, b) => (b.usd_all + (b.usd_implied || 0) > a.usd_all + (a.usd_implied || 0) ? b : a)); return esc(month(m.m)); })()}</div></div></div>`; }
+    function whereCard(d) { const n = d.now; if (!n) return ''; const r = n.recipient || {}, g = n.by_status || [], tot = g.reduce((a, x) => a + x.sent_usd_today, 0) || 1, col = { 'kept': 'var(--up)', 'added to': 'var(--cyan)', 'part moved': 'var(--amber)', 'moved out': 'var(--amber)' };
+        const bar = g.filter((x) => x.sent_usd_today > 0).map((x) => `<i data-s="${esc(x.status)}" style="flex:${(x.sent_usd_today / tot).toFixed(4)};background:${col[x.status] || '#64748b'}" title="${esc(x.status)}: ${usdK(x.sent_usd_today)} of what was sent"></i>`).join('');
+        const rows = g.map((x) => `<tr><td><span class="tag ${STAT[x.status][1]}">${esc(STAT[x.status][0])}</span></td><td>${num(x.pools)}</td><td>${usdK(x.sent_usd_today)}</td><td><b>${usdK(x.held_usd)}</b></td></tr>`).join('');
+        return `<div class="card" id="tr-where"><div class="ft">Where it goes</div>
+          <div class="who" style="margin:.4rem 0 .2rem" id="tr-who"><b>${esc(r.name || 'The take recipient')}</b><a class="mono" href="${EXPLORER}/address/${esc(r.address)}" target="_blank" rel="noopener" title="${esc(r.address)}">${esc(short(r.address))}</a>${r.is_contract ? '<span class="tag">a DAO contract</span>' : ''}${r.also_admin_of_the_staking_contracts ? '<span class="tag">also the admin of the staking contracts</span>' : ''}</div>
+          <p class="sub" style="margin:.2rem 0 .3rem">The address book names it the take recipient. In ${d.sampled_transactions ? num(d.sampled_transactions.transactions) : 'every'} distributions read, from ${d.sampled_transactions ? esc(day(d.sampled_transactions.first_day)) : 'the first'} to today, it was the only address the take went to.${n.staked_back_into_tla === false ? ' Nothing it holds is staked back into the Alliance.' : ''}</p>
+          <div class="flow" id="tr-flow" role="img" aria-label="What became of the LP tokens that were sent, at today's prices">${bar}</div>
+          <div class="scroll"><table class="tt" id="tr-status"><thead><tr><th>What became of it</th><th>Pools</th><th>Sent (today's prices)</th><th>Held now</th></tr></thead><tbody>${rows}</tbody></table></div>
+          <p class="sm" style="margin:.5rem 0 0">"Added to" pools hold more than the take sent there. The page shows the balances; it has not followed the transactions that moved them.</p></div>`; }
+    function coinsCard(d) { const n = d.now; if (!n) return ''; const cs = n.coins.filter((c) => c.symbol);
+        return `<div class="card" id="tr-coins"><div class="ft">Coins it holds</div><p class="sub" style="margin:.2rem 0 .5rem">Outside LP tokens, read ${esc(dayTime(n.at))}.</p><div class="scroll"><table class="tt"><thead><tr><th>Token</th><th>Amount</th><th>Worth now</th></tr></thead><tbody>${cs.map((c) => `<tr data-c="${esc(c.symbol)}"><td><b>${esc(c.symbol)}</b></td><td>${amt(c.amount)}</td><td>${c.usd == null ? '<span class="was">no price</span>' : usdK(c.usd)}</td></tr>`).join('')}</tbody></table></div>${n.coins.length > cs.length ? `<p class="sm" style="margin:.4rem 0 0">${num(n.coins.length - cs.length)} more token(s) the catalog does not know.</p>` : ''}</div>`; }
+    function tokensCard(d) { const ts = d.tokens.filter((t) => t.usd_on_the_day + (t.usd_implied || 0) >= 500).slice(0, 14);
+        return `<div class="card" id="tr-tokens"><div class="ft">What was taken, in tokens</div><p class="sub" style="margin:.2rem 0 .5rem">An LP token is a share of two tokens. These are the tokens inside everything sent.</p><div class="scroll"><table class="tt"><thead><tr><th>Token</th><th>Amount</th><th>Worth on the day</th></tr></thead><tbody>${ts.map((t) => `<tr data-t="${esc(t.symbol)}"><td><b>${esc(t.symbol)}</b></td><td>${amt(t.amount)}</td><td>${usdK(t.usd_on_the_day + (t.usd_implied || 0))}${t.usd_implied && !t.usd_on_the_day ? ' <span class="was" title="no price that day — counted as equal to the other side of its pool">ⓘ</span>' : ''}</td></tr>`).join('')}</tbody></table></div></div>`; }
+    function poolsCard(d) { const now = d.now ? Object.fromEntries(d.now.lp.map((x) => [x.key, x])) : {}; const by = {}; for (const p of d.pools) { const e = (by[p.key] ??= { key: p.key, name: p.name, buckets: [], sent: 0, first: p.first, last: p.last }); e.buckets.push(p.bucket); e.sent += p.usd_on_the_day + (p.usd_implied || 0); if (p.first < e.first) e.first = p.first; if (p.last > e.last) e.last = p.last; }
+        let list = Object.values(by).map((e) => Object.assign(e, { n: now[e.key] || null })); for (const x of d.now ? d.now.lp : []) if (!by[x.key]) list.push({ key: x.key, name: x.name, buckets: x.buckets, sent: 0, first: null, last: null, n: x });
+        list = list.filter((e) => e.sent >= 200 || (e.n && e.n.held_usd >= 200)).sort((a, b) => (S.sort === 'held' ? ((b.n ? b.n.held_usd : 0) - (a.n ? a.n.held_usd : 0)) : b.sent - a.sent));
+        const TOP = 20, shown = S.all ? list : list.slice(0, TOP);
+        const rows = shown.map((e) => { const n = e.n, st = n ? STAT[n.status] : null; return `<tr data-k="${esc(e.key)}"><td><b>${esc(e.name || (n && n.name) || nice(e.key))}</b> <span class="sm">${esc(e.buckets.map((b) => BL[b] || b).join(' · '))}</span></td><td>${e.sent ? usdK(e.sent) : '—'}</td><td class="was">${e.first ? esc(month(e.first.slice(0, 7))) + ' – ' + esc(month(e.last.slice(0, 7))) : '—'}</td><td>${n ? usdK(n.sent_usd_today) : '<span class="was">not valued today</span>'}</td><td>${n ? `<b>${usdK(n.held_usd)}</b>` : '—'}</td><td>${st ? `<span class="tag ${st[1]}">${esc(st[0])}</span>` : ''}</td><td class="sm">${n && n.held_tokens && n.held_usd >= 1 ? n.held_tokens.map((t) => amt(t.amount) + ' ' + esc(t.symbol)).join(' + ') : ''}</td></tr>`; }).join('');
+        return `<div class="card" id="tr-pools"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;justify-content:space-between"><div class="ft">Pool by pool</div><div class="seg" role="group" aria-label="Order by"><button type="button" data-sort="sent" class="${S.sort === 'sent' ? 'on' : ''}">Most sent</button><button type="button" data-sort="held" class="${S.sort === 'held' ? 'on' : ''}">Most held now</button></div></div>
+          <p class="sub" style="margin:.2rem 0 .6rem">Pools that sent or hold $200 or more.</p>
+          <div class="scroll"><table class="tt" id="tr-pool-table"><thead><tr><th>Pool</th><th>Sent, on the day</th><th>When</th><th>The same LP today</th><th>Held now</th><th></th><th>Inside what is held</th></tr></thead><tbody>${rows}</tbody></table></div>${list.length > TOP ? `<p style="margin:.6rem 0 0"><button type="button" class="tag" id="tr-more" data-all="${S.all ? 0 : 1}" style="cursor:pointer;border:1px solid var(--line);font-size:.92rem;padding:.2rem .8rem">${S.all ? 'Show the largest ' + TOP : 'Show all ' + num(list.length) + ' pools'}</button></p>` : ''}</div>`; }
+    function notCard(d) { const nv = [...(d.not_valued || []).map((x) => x.why), ...(d.unpriced || []).slice(0, 8).map((u) => u.what.replace(/^(cw20|native):\S+/, (k) => nice(k)))]; if (!nv.length) return '';
+        return `<div class="card" id="tr-not"><div class="ft">Not in the dollars</div><p class="sub" style="margin:.2rem 0 .4rem">The totals are a floor. Counted in tokens only:</p><p class="sm" style="margin:0">${nv.map(esc).join(' · ')}${(d.unpriced || []).length > 8 ? ` · and ${num(d.unpriced.length - 8)} more` : ''}</p></div>`; }
+    function renderHow(d) { $('tr-how').innerHTML = `<ul>
+          <li><b>The amounts are the contracts' own.</b> Each of the four staking contracts keeps, per LP token, what the take rate has accrued (<span class="mono">taken</span>) and what it has sent to the take recipient (<span class="mono">harvested</span>). The page reads those counters as they stood at the start of every round since ${esc(day(d.first_day))} (${num(d.rounds)} rounds); what was sent in a round is the rise in <span class="mono">harvested</span>.</li>
+          <li><b>Dollars are of the day.</b> An LP token sent in a round is valued as its share of the pool's two reserves at the start of that round, each at that day's price. That is not what it is worth today — both figures are shown.</li>
+          <li><b>No price, no guess.</b> Where one side of a pool had no price that day it is counted as equal to the priced side and kept apart (the grey part of the bars). Where neither side had a price nothing is added. xASTRO is left out: its counter cannot be squared with the token's supply.</li>
+          <li><b>"Held now"</b> is the recipient's balance of each LP token, valued from the pool's reserves today. "Moved out" means it no longer holds that LP token — not where it went.</li>
+          <li><b>Pace</b> is 10% of what is staked in active pools today. It moves with prices and with liquidity.</li>
+          <li><b>Not here:</b> what the recipient's DAO voted to do with the tokens, and any yield they earned after arriving.</li></ul>`; }
+
+    function render() { const body = $('tr-body'); if (S.failed || !S.doc) { $('tr-hero').innerHTML = ''; body.innerHTML = `<div class="card"><p class="sub" style="margin:0" id="tr-wait">${S.failed ? 'The record could not be read right now. Nothing is shown in its place.' : 'Reading the record…'}</p></div>`; return; }
+        const d = S.doc; $('tr-hero').innerHTML = hero(d);
+        body.innerHTML = `<div class="two"><div class="card"><div class="ft">Sent each month</div><div class="key">${BUCKETS.map((b) => `<span style="--c:${BC[b]}">${BL[b]}</span>`).join('')}<span style="--c:#64748b">no price that day, counted as equal</span></div>${monthsChart(d.months)}</div>
+            <div class="card"><div class="ft">Sent so far</div><div class="key"><span style="--c:#22d3ee">all of it</span><span style="--c:#64748b">the part with a price on the day</span></div>${cumChart(d.cumulative_weekly)}</div></div>
+          <div class="two even">${whereCard(d)}<div>${coinsCard(d)}</div></div>
+          ${poolsCard(d)}
+          <div class="two even">${tokensCard(d)}<div>${notCard(d)}<div class="card"><p class="sm" style="margin:0" id="tr-foot">History to ${esc(day(d.last_day))}${d.now ? `; balances read ${esc(dayTime(d.now.at))}` : ''}. Counts from the chain. The page says where the take is, not whether that is good or bad.</p></div></div></div>`;
+        renderHow(d); }
+    document.addEventListener('click', (ev) => { const so = ev.target.closest('[data-sort]'); if (so) { S.sort = so.dataset.sort; render(); return; } const al = ev.target.closest('[data-all]'); if (al) { S.all = al.dataset.all === '1'; render(); } });
+    const getJson = (u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok ? r.json() : null)).catch(() => null);
+    async function load() { const d = await getJson(`${CORE}/tla-take-rate/current.json?t=${Math.floor((S.now || Date.now()) / 3e5)}`); if (!d || !d.totals || !Array.isArray(d.months) || !d.months.length) { S.failed = true; render(); return; } S.doc = d; S.failed = false; render(); }
+    window.__tr = { S, REV, REV_DATE, load, render };
+    load();
+})();
+</script>
+<script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.0.0', revDate: '2026-12-13', page: 'tla-take-rate' });</script>
+</body>
+</html>
