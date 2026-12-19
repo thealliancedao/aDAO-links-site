@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// gate-tla-wind-down.mjs — tla-wind-down.html (1.0.0) and the wind-down notice of lib/site-header.js (1.17.0) against the REAL read
+// gate-tla-wind-down.mjs — tla-wind-down.html (1.0.1) and the wind-down notice of lib/site-header.js (1.17.0) against the REAL read
 // (tla-core contract-watch/tla-status.json). Every expected date and figure is taken from that file, never typed.
 // Usage: TLA_CORE_DIR=<tla-core checkout> node gate-tla-wind-down.mjs
 import { JSDOM } from 'jsdom'; import fs from 'fs'; import path from 'path';
@@ -29,11 +29,11 @@ check('three kinds of position, each with what it is, how it stands now and what
   const usd = (x) => (x < 1 ? `${Math.round(x * 100)}¢` : '$' + x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   check('the cost: the daily rate is the yearly rate over 365; the day the contracts last took and how many LP tokens since the switch-off are the read\'s', A.text(A.$('wd-rate')) === `${(pd * 100).toFixed(4)}% a day` && A.text(A.$('wd-rate-say')).includes(`${y * 100}% a year`) && A.text(A.$('wd-rate-say')).includes(day(W.take.newest_take_at)) && A.text(A.$('wd-rate-say')).includes(`${num(W.take.pools_taken_since_incentives_off)} of ${num(W.take.pools)}`), A.text(A.$('wd-rate-say')));
   check('the table reconciles to the rate: $100, $1,000, $10,000 a day, a week, 30 days', rows.length === 3 && [100, 1000, 10000].every((v) => cell(v, 1) === usd(v * pd) && cell(v, 2) === usd(v * pd * 7) && cell(v, 3) === usd(v * pd * 30)), rows.map((r) => A.text(r))); }
-check('five ordered steps; the DAO card is marked as being tested and says a fixed amount goes stale', A.all('#wd-how ol.steps > li').length === 5 && /being tested/.test(A.text(A.$('wd-dao'))) && /fixed amount goes stale/i.test(A.text(A.$('wd-dao'))));
+check('five ordered steps; the DAO card is marked as being tested, says the balance moves while a proposal waits, and does not claim an amount above the balance fails (1.0.1: not tested)', A.all('#wd-how ol.steps > li').length === 5 && /being tested/.test(A.text(A.$('wd-dao'))) && /balance moves while a proposal waits/.test(A.text(A.$('wd-dao'))) && /above the balance has not been tested here/.test(A.text(A.$('wd-dao'))) && !/asks for more than is there/.test(A.text(A.$('wd-dao'))));
 check('it says it gives no advice, names what has not been checked, and links the four pages', /does not say whether to stay or to leave/.test(T) && /has not been tested here/.test(T) && /has not been confirmed here/.test(T) && ['contract-watch.html', 'tla-whales.html', 'tla-take-rate.html', 'member-portfolio.html'].every((h) => A.d.querySelector(`.more a[href="${h}"]`)));
 check('no account address, no person\'s name, no verdict word, no "should"', !/terra1[0-9a-z]{38}/.test(A.d.querySelector('main').innerHTML) && !/\b(scam|fraud|hostage|rug|malicious|attack|extract|revenge|sabotag|steal|theft)\w*/i.test(T) && !/\byou should\b|\bwe recommend\b/i.test(T));
 check('nothing is styled under 13 px and nothing has a fixed pixel width', !/font-size:\s*\.(7|6|5)\d*rem/.test(html) && !/[^-]width:\s*\d{3,}px/.test(html));
-check('the footer carries the page rev', A.w.__footer && A.w.__footer.rev === A.w.__wd.REV && A.w.__footer.rev === '1.0.0' && A.w.__footer.page === 'tla-wind-down');
+check('the footer carries the page rev', A.w.__footer && A.w.__footer.rev === A.w.__wd.REV && A.w.__footer.rev === '1.0.1' && A.w.__footer.page === 'tla-wind-down');
 
 console.log('— B the page, on other reads —');
 { const B = await page(null); check('no status file → the page says so, keeps its static parts, and throws nothing', B.w.__errors.length === 0 && /could not be read/.test(B.text(B.$('wd-lead'))) && B.all('#wd-hold .box').length === 3 && B.$('wd-cost-t').hidden === true); }

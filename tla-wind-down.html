@@ -102,7 +102,8 @@
     <h2>For a DAO or a multisig <span class="pill test">being tested</span></h2>
     <p class="sub">A proposal is written days before it runs, and that matters here.</p>
     <ul class="dots">
-      <li><b>A fixed amount goes stale.</b> The interface fills in today's exact staked balance. The take rate lowers that balance every day, so by the time the proposal executes it asks for more than is there.</li>
+      <li><b>The staked balance moves while a proposal waits.</b> The interface fills in today's exact staked balance, and the take rate lowers that balance every day. By the time the proposal executes, the amount in the message is a little more than what is staked.</li>
+      <li><b>What the contract does with an amount above the balance has not been tested here.</b> It either withdraws the whole balance or the message fails. Ask Eris before relying on one or the other. An amount set under the balance cannot fail for this reason, but leaves a remainder staked.</li>
       <li><b>One failing message stops the whole proposal.</b> Messages in one proposal run as a single transaction.</li>
       <li><b>ampLP amounts do not go stale.</b> The number of ampLP tokens in the treasury does not change while the proposal waits.</li>
       <li><b>Split it up.</b> Rewards, locks and LP in separate proposals means one problem does not hold up the rest.</li>
@@ -127,7 +128,7 @@
 <script>
 (function () {
     'use strict';
-    const REV = '1.0.0', REV_DATE = '2026-12-19';   // 1.0.0 (owner, 18 Dec: "take the opportunity to see how we can update and help users with where we are at today"): what happened and when (from the owning DAO's executed proposals), what a holder may still have, what the take rate costs while waiting, how each position comes out, and what a DAO has to watch. Facts and the contracts' own words; no advice.
+    const REV = '1.0.1', REV_DATE = '2026-12-19';   // 1.0.1: the DAO card no longer says an amount above the staked balance makes the proposal fail — that was an assumption; whether the contract withdraws the whole balance or fails is not tested here, and the card says so.   // 1.0.0 (owner, 18 Dec: "take the opportunity to see how we can update and help users with where we are at today"): what happened and when (from the owning DAO's executed proposals), what a holder may still have, what the take rate costs while waiting, how each position comes out, and what a DAO has to watch. Facts and the contracts' own words; no advice.
     const CORE = 'https://raw.githubusercontent.com/thealliancedao/tla-core/main';
     const S = { doc: null, failed: false, now: null };
     const $ = (id) => document.getElementById(id);
@@ -179,6 +180,6 @@
     load();
 })();
 </script>
-<script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.0.0', revDate: '2026-12-19', page: 'tla-wind-down' });</script>
+<script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.0.1', revDate: '2026-12-19', page: 'tla-wind-down' });</script>
 </body>
 </html>
