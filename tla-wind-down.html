@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TLA is winding down | Alliance DAO</title>
+<meta name="description" content="The Terra Liquidity Alliance is winding down: what has happened and when, what you may still hold there, what waiting costs, and how each kind of position comes out — read from the chain.">
+<meta property="og:title" content="TLA is winding down — what that means for what you hold">
+<meta property="og:description" content="Vote locks are open and incentives are off. The dates, what each kind of position is, what the take rate still costs, and how withdrawing works.">
+<link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { font-family: 'Outfit', sans-serif; box-sizing: border-box; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  :root { --bg: #0a0b0f; --card: rgba(255,255,255,.03); --line: rgba(255,255,255,.08); --ink: #f1f5f9; --ink2: #a3b1c6; --ink3: #7c8aa0; --cyan: #22d3ee; --amber: #fbbf24; --up: #34d399; --violet: #a78bfa; }
+  body { background: var(--bg); color: var(--ink); min-height: 100vh; font-size: 17px; line-height: 1.5; margin: 0; }
+  .bg-mesh { position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse 80% 50% at 20% 30%, rgba(6,182,212,.10), transparent), radial-gradient(ellipse 60% 40% at 85% 70%, rgba(251,191,36,.05), transparent); }
+  .wd-wrap { margin: 0 auto; padding: 1rem clamp(.75rem, 1.4vw, 2rem) 3rem; max-width: 1100px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem 1.2rem; margin-bottom: .9rem; }
+  main.wd-wrap h1 { font-size: 1.7rem; font-weight: 800; line-height: 1.2; margin: 0; }
+  main.wd-wrap h2 { font-size: 1.25rem; font-weight: 700; margin: 0 0 .6rem; }
+  main.wd-wrap p { margin: 0 0 .6rem; } main.wd-wrap a { color: #67e8f9; text-decoration: none; } main.wd-wrap a:hover { text-decoration: underline; }
+  .sub { color: var(--ink2); } .sm { font-size: .92rem; color: var(--ink2); } b { color: var(--ink); }
+  .asof { font-size: .92rem; color: var(--ink3); margin-top: .5rem; }
+  .plain { border-left: 3px solid var(--amber); padding: .15rem 0 .15rem .8rem; margin: .8rem 0 0; color: var(--ink2); }
+  .tl { list-style: none; margin: 0; padding: 0; } .tl li { display: grid; grid-template-columns: 9.5rem minmax(0,1fr); gap: .2rem 1rem; padding: .7rem 0; border-top: 1px solid var(--line); } .tl li:first-child { border-top: 0; padding-top: .2rem; }
+  .tl .when { font-weight: 700; } .tl .when small { display: block; font-weight: 400; font-size: .9rem; color: var(--ink3); } .tl .what b { font-size: 1.08rem; } .tl .what p { margin: .2rem 0 0; color: var(--ink2); }
+  .pill { display: inline-block; font-size: .85rem; font-weight: 600; padding: .05rem .6rem; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--ink2); vertical-align: 2px; margin-left: .35rem; white-space: nowrap; } .pill.done { background: rgba(52,211,153,.14); color: #6ee7b7; } .pill.open { background: rgba(251,191,36,.14); color: #fcd34d; } .pill.test { background: rgba(167,139,250,.16); color: #c4b5fd; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .7rem; } .box { border: 1px solid var(--line); border-radius: 12px; padding: .8rem .9rem; background: rgba(255,255,255,.02); min-width: 0; }
+  .box h3 { font-size: 1.08rem; font-weight: 700; margin: 0 0 .15rem; } .box h3 i { color: var(--cyan); margin-right: .45rem; } .box dl { margin: .5rem 0 0; } .box dt { font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink3); font-weight: 600; margin-top: .5rem; } .box dd { margin: .05rem 0 0; color: var(--ink2); }
+  .cost { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; } .cost .big { font-size: 2.3rem; font-weight: 800; line-height: 1.1; } .cost .say { flex: 1 1 22rem; color: var(--ink2); font-size: 1.05rem; }
+  .tt { width: 100%; border-collapse: collapse; margin-top: .7rem; } .tt th { text-align: right; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink2); font-weight: 600; padding: .35rem .6rem; border-bottom: 1px solid var(--line); } .tt td { text-align: right; padding: .45rem .6rem; border-bottom: 1px solid rgba(255,255,255,.05); } .tt th:first-child, .tt td:first-child { text-align: left; }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; } ol.steps > li { counter-increment: s; position: relative; padding: .6rem 0 .6rem 2.6rem; border-top: 1px solid var(--line); } ol.steps > li:first-child { border-top: 0; } ol.steps > li:before { content: counter(s); position: absolute; left: 0; top: .6rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: rgba(34,211,238,.14); color: #67e8f9; font-weight: 700; display: flex; align-items: center; justify-content: center; } ol.steps li p { margin: .15rem 0 0; color: var(--ink2); }
+  ul.dots { margin: .2rem 0 0; padding: 0; } ul.dots li { margin: .3rem 0 .3rem 1.2rem; list-style: disc; color: var(--ink2); }
+  .more { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .6rem; } .more a { display: block; border: 1px solid var(--line); border-radius: 12px; padding: .7rem .8rem; background: rgba(255,255,255,.02); } .more a b { display: block; color: #67e8f9; } .more a span { color: var(--ink2); font-size: .95rem; } .more a:hover { text-decoration: none; border-color: rgba(34,211,238,.4); }
+  details.fold > summary { cursor: pointer; list-style: none; font-size: 1.15rem; font-weight: 700; } details.fold > summary::-webkit-details-marker { display: none; } details.fold > summary:before { content: '\25B8'; color: var(--cyan); margin-right: .5rem; } details.fold[open] > summary:before { content: '\25BE'; } details.fold[open] > summary { margin-bottom: .5rem; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0,1fr); } .more { grid-template-columns: repeat(2, minmax(0,1fr)); } .tl li { grid-template-columns: minmax(0,1fr); } main.wd-wrap h1 { font-size: 1.45rem; } }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div id="site-header"></div>
+<script src="/lib/site-header.js?v=1.17.0"></script>
+<script>SiteHeader.mount({ page: 'tla-wind-down' }); SiteHeader.subnav(SiteHeader.tlaTabs(''));   // the TLA tab bar, no tab lit — this page is reached from the notice under it (header 1.17.0)</script>
+
+<main class="wd-wrap">
+  <div class="card" id="wd-head">
+    <h1>TLA is winding down — what that means for what you hold</h1>
+    <p class="sub" style="margin:.4rem 0 0" id="wd-lead">Reading the record…</p>
+    <p class="plain">This page says what the chain shows and how each kind of position comes out. It does not say whether to stay or to leave.</p>
+    <p class="asof" id="wd-asof"></p>
+  </div>
+
+  <div class="card" id="wd-happened"><h2>What has happened</h2><ul class="tl" id="wd-tl"><li><span class="when"></span><span class="what sub">Reading the record…</span></li></ul></div>
+
+  <div class="card" id="wd-hold">
+    <h2>What you may still hold there</h2>
+    <p class="sub">Three different things, and each comes out its own way. <a href="member-portfolio.html">Member Portfolio</a> shows which of them an address has.</p>
+    <div class="grid">
+      <div class="box" data-kind="lock"><h3><i class="fas fa-lock-open"></i>A vote lock</h3>
+        <dl><dt>What it is</dt><dd>A staking token, such as ampLUNA, locked for voting power.</dd>
+        <dt>Now</dt><dd id="wd-lock-now">Reading…</dd>
+        <dt>You get back</dt><dd>The token you locked, not LUNA.</dd></dl></div>
+      <div class="box" data-kind="direct"><h3><i class="fas fa-layer-group"></i>LP staked directly</h3>
+        <dl><dt>What it is</dt><dd>A pool's LP token staked in one of the four TLA staking contracts under your address.</dd>
+        <dt>Now</dt><dd>Can be unstaked as before. The balance gets a little smaller each day (below).</dd>
+        <dt>You get back</dt><dd>The LP token, or the pool's two tokens if you split it.</dd></dl></div>
+      <div class="box" data-kind="amp"><h3><i class="fas fa-arrows-rotate"></i>Amplified LP (ampLP)</h3>
+        <dl><dt>What it is</dt><dd>A token in your wallet. The amplifier holds the LP for you, staked in the same contracts.</dd>
+        <dt>Now</dt><dd>Can be redeemed as before. Your count of ampLP stays the same; what each one is worth in LP gets a little smaller each day.</dd>
+        <dt>You get back</dt><dd>The LP token, or the pool's two tokens if you split it.</dd></dl></div>
+    </div>
+    <p class="sm" style="margin:.8rem 0 0"><b>Rewards you have not claimed</b> are separate: LP rewards, the rebase on a lock, and bribes. <span id="wd-rew">The proposal that switched incentives off says rewards already earned stay claimable.</span></p>
+  </div>
+
+  <div class="card" id="wd-cost">
+    <h2>What waiting costs</h2>
+    <div class="cost"><span class="big" id="wd-rate">—</span><span class="say" id="wd-rate-say">Reading the staking contracts' counters…</span></div>
+    <table class="tt" id="wd-cost-t"><thead><tr><th>Staked LP worth</th><th>A day</th><th>A week</th><th>30 days</th></tr></thead><tbody></tbody></table>
+    <p class="sm" style="margin:.7rem 0 0">This is the take rate alone, at today's value. It applies to LP staked directly and to LP held through the amplifier. It does not apply to a vote lock. Price moves in the pool's tokens are on top of it, in either direction. <a href="tla-take-rate.html">Take Rate</a> shows where the take goes.</p>
+  </div>
+
+  <div class="card" id="wd-how">
+    <h2>How each one comes out</h2>
+    <p class="sub">Withdrawing is done on Eris Protocol's interface, with your own wallet. Nothing on this site signs anything.</p>
+    <ol class="steps">
+      <li><b>Claim what you have earned.</b><p>LP rewards, and for a lock its rebase and bribes. We claimed before withdrawing; whether a lock's rebase or bribes can still be claimed after the lock is gone has not been tested here.</p></li>
+      <li><b>Withdraw a vote lock.</b><p id="wd-how-lock">Each lock is withdrawn by its owner, one at a time. The token you locked comes back to your wallet.</p></li>
+      <li><b>Withdraw LP as its two tokens.</b><p>The interface offers this. As its messages read, the LP is sent to Eris's zapper contract, which takes the two tokens out of the pool and returns them. There is no swap in that route, so the pool's depth does not change what you get.</p></li>
+      <li><b>Or withdraw into one token.</b><p>Ending in a single token means one side is swapped. In a pool that is emptying, a swap moves the price more than it used to. <a href="slippage.html">Slippage Simulator</a> shows by how much.</p></li>
+      <li><b>Check what arrived.</b><p>Compare your wallet with what you expected before doing the next position.</p></li>
+    </ol>
+  </div>
+
+  <div class="card" id="wd-dao">
+    <h2>For a DAO or a multisig <span class="pill test">being tested</span></h2>
+    <p class="sub">A proposal is written days before it runs, and that matters here.</p>
+    <ul class="dots">
+      <li><b>A fixed amount goes stale.</b> The interface fills in today's exact staked balance. The take rate lowers that balance every day, so by the time the proposal executes it asks for more than is there.</li>
+      <li><b>One failing message stops the whole proposal.</b> Messages in one proposal run as a single transaction.</li>
+      <li><b>ampLP amounts do not go stale.</b> The number of ampLP tokens in the treasury does not change while the proposal waits.</li>
+      <li><b>Split it up.</b> Rewards, locks and LP in separate proposals means one problem does not hold up the rest.</li>
+    </ul>
+    <p class="sm" style="margin:.7rem 0 0">A DAO treasury is testing the two-token route with a single small position, with the direct amount set slightly under the balance. Whether the tokens arrive back in the treasury will be added here once that proposal has run.</p>
+  </div>
+
+  <div class="card"><h2>Where to look</h2>
+    <div class="more">
+      <a href="contract-watch.html"><b>Contract Watch</b><span>Who holds each control today, and the open proposals</span></a>
+      <a href="tla-whales.html"><b>Whales</b><span>How much has left each pool, and how much is still there</span></a>
+      <a href="tla-take-rate.html"><b>Take Rate</b><span>What the take has collected and where it was sent</span></a>
+      <a href="member-portfolio.html"><b>Member Portfolio</b><span>What an address still has staked or locked</span></a>
+    </div>
+  </div>
+
+  <details class="card fold" id="wd-src"><summary>How we know, and what has not been checked</summary><ul class="dots" id="wd-src-l"></ul></details>
+</main>
+
+<script src="/lib/cron-registry.js"></script>
+<script src="/lib/site-footer.js"></script>
+<script>
+(function () {
+    'use strict';
+    const REV = '1.0.0', REV_DATE = '2026-12-19';   // 1.0.0 (owner, 18 Dec: "take the opportunity to see how we can update and help users with where we are at today"): what happened and when (from the owning DAO's executed proposals), what a holder may still have, what the take rate costs while waiting, how each position comes out, and what a DAO has to watch. Facts and the contracts' own words; no advice.
+    const CORE = 'https://raw.githubusercontent.com/thealliancedao/tla-core/main';
+    const S = { doc: null, failed: false, now: null };
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const day = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+    const hm = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`; };
+    const num = (n) => Number(n || 0).toLocaleString('en-US');
+    const usd = (x) => (x < 1 ? `${Math.round(x * 100)}¢` : '$' + x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    /** the take per day, as a share of the balance: a yearly rate spread evenly over 365 days */
+    const perDay = (yearly) => yearly / 365;
+    /** the rows of "What has happened", oldest first, from the status file alone */
+    function timeline(d) { const w = (d && d.wind_down) || {}, rows = [];
+        if (w.locks_opened) rows.push({ key: 'locks', at: w.locks_opened.at, state: 'done', head: 'Vote locks were opened', body: `${w.locks_opened.by_dao} executed its proposal ${w.locks_opened.proposal}, “${w.locks_opened.title}”. It set the lock contract to decommissioned: every lock, permanent ones included, can be withdrawn by its owner. Nothing is withdrawn for you, and no lock can be created, extended, merged or split.` });
+        if (w.incentives_off) rows.push({ key: 'incentives', at: w.incentives_off.at, state: 'done', head: 'Incentives were switched off', body: `${w.incentives_off.by_dao} executed its proposal ${w.incentives_off.proposal}, “${w.incentives_off.title}”. It put ${num(w.incentives_off.lp_tokens_listed)} LP tokens across ${num(w.incentives_off.staking_contracts)} staking contracts on the no-incentives list and repointed the address new rewards are sent to. Its text says rewards already earned stay claimable.` });
+        rows.sort((a, b) => (a.at < b.at ? -1 : 1));
+        for (const p of ((d && d.terra_governance && d.terra_governance.proposals) || []).filter((p) => p.about_tla && p.status === 'VOTING_PERIOD').sort((a, b) => (a.voting_end < b.voting_end ? -1 : 1)))
+            rows.push({ key: 'gov-' + p.id, at: p.voting_end, state: 'open', ends: true, head: `Terra proposal ${p.id} is being voted on`, body: `“${p.title}”. ${p.yes_pct}% yes of the votes cast so far, ${p.turnout_pct}% turnout; the quorum is ${d.terra_governance.quorum_pct}%. What it would change is on Contract Watch.` });
+        const first = rows.length ? rows[0].at : null;
+        for (const p of ((d && d.terra_governance && d.terra_governance.proposals) || []).filter((p) => /\bTLA\b/.test(p.title || '') && (p.status === 'PASSED' || p.status === 'REJECTED' || p.status === 'FAILED') && first && p.voting_end > first).sort((a, b) => (a.voting_end < b.voting_end ? -1 : 1)))
+            rows.push({ key: 'gov-' + p.id, at: p.voting_end, state: 'done', pill: p.status.toLowerCase(), head: `Terra proposal ${p.id} ${p.status === 'PASSED' ? 'passed' : p.status === 'REJECTED' ? 'was rejected' : 'failed'}`, body: `“${p.title}”. ${p.yes_pct}% yes of the votes cast, ${p.turnout_pct}% turnout. ${p.status === 'PASSED' ? 'What it changed is on Contract Watch.' : ''}` });
+        return rows; }
+    function render() { const d = S.doc, w = (d && d.wind_down) || null;
+        if (!d) { $('wd-lead').textContent = S.failed ? 'The record could not be read just now. The parts of this page that do not depend on it are below.' : 'Reading the record…'; if (S.failed) { $('wd-tl').innerHTML = '<li><span class="when"></span><span class="what sub">The record could not be read just now. Contract Watch may have it.</span></li>'; $('wd-lock-now').textContent = 'See Contract Watch for whether the locks are open.'; $('wd-rate-say').textContent = 'The counters could not be read just now.'; $('wd-cost-t').hidden = true; renderSrc(null); } return; }
+        const open = d.vote_locks && d.vote_locks.decommissioned === true, rows = timeline(d);
+        $('wd-lead').innerHTML = w && w.incentives_off ? `Incentives for TLA pools were switched off on <b>${esc(day(w.incentives_off.at))}</b>${open && w.locks_opened ? `, and every vote lock has been withdrawable since <b>${esc(day(w.locks_opened.at))}</b>` : ''}. Positions stay where they are until their owner moves them.` : open ? 'Every vote lock can be withdrawn by its owner. Positions stay where they are until their owner moves them.' : 'The record shows no wind-down step in force today.';
+        $('wd-asof').textContent = `Read from the chain ${day(d.at)}, ${hm(d.at)}. Refreshed daily.`;
+        $('wd-tl').innerHTML = rows.length ? rows.map((r) => `<li data-row="${esc(r.key)}"><span class="when">${esc(day(r.at))}<small>${r.ends ? 'voting ends ' : ''}${esc(hm(r.at))}</small></span><span class="what"><b>${esc(r.head)}</b><span class="pill ${r.state}">${esc(r.pill || (r.state === 'done' ? 'done' : 'open'))}</span><p>${esc(r.body)}</p></span></li>`).join('') : '<li><span class="when"></span><span class="what sub">The record shows no wind-down step.</span></li>';
+        $('wd-lock-now').textContent = open ? 'Open. The owner can withdraw it whenever they choose, even a permanent one. It keeps its voting power until then.' : d.vote_locks && d.vote_locks.decommissioned === false ? 'Not open today: the lock contract is not set to decommissioned.' : 'Could not be read just now.';
+        $('wd-how-lock').textContent = open ? 'Each lock is withdrawn by its owner, one at a time. The token you locked comes back to your wallet.' : 'The lock contract is not set to decommissioned today, so a lock comes out only when its own term ends.';
+        const t = w && w.take, y = t && t.yearly_rate;
+        if (y) { const pd = perDay(y); $('wd-rate').textContent = `${(pd * 100).toFixed(4)}% a day`;
+            $('wd-rate-say').innerHTML = `The take rate is <b>${esc(String(Math.round(y * 1000) / 10))}% a year</b> of staked LP, and it is still running${t.newest_take_at ? `: the contracts last took on <b>${esc(day(t.newest_take_at))}</b>` : ''}${t.pools_taken_since_incentives_off != null && w.incentives_off ? `, and have taken from <b>${num(t.pools_taken_since_incentives_off)} of ${num(t.pools)}</b> listed LP tokens since incentives were switched off` : ''}. With no rewards paid, nothing comes in against it.`;
+            $('wd-cost-t').hidden = false; $('wd-cost-t').querySelector('tbody').innerHTML = [100, 1000, 10000].map((v) => `<tr data-v="${v}"><td>$${num(v)}</td><td>${usd(v * pd)}</td><td>${usd(v * pd * 7)}</td><td>${usd(v * pd * 30)}</td></tr>`).join(''); }
+        else { $('wd-rate').textContent = '—'; $('wd-rate-say').textContent = 'The staking contracts\' counters could not be read just now.'; $('wd-cost-t').hidden = true; }
+        renderSrc(d); }
+    function renderSrc(d) { const w = (d && d.wind_down) || {}; const li = [];
+        if (w.locks_opened || w.incentives_off) li.push('<b>The dates</b> are the times the two proposals were executed, read from the transactions of the DAO that owns the TLA address book. What each proposal did is read from its own messages.');
+        li.push('<b>“Rewards already earned stay claimable”</b> is the proposal\'s own wording. It has not been tested here by claiming.');
+        if (w.take) li.push('<b>The take rate</b> and the day it last took are each staking contract\'s own counters. The dollar table is that rate applied evenly; it is arithmetic, not a measurement of any one position.');
+        li.push('<b>The amplifier</b> is taken to pay the same take because it stakes in the same contracts. Its exchange rate was not tracked day by day for this page.');
+        li.push('<b>The two-token route</b> is described from the messages Eris\'s interface builds. That the tokens end in the sender\'s wallet has not been confirmed here from a completed transaction.');
+        li.push('<b>Whether incentives could be switched back on</b> depends on who owns the address book. <a href="contract-watch.html">Contract Watch</a> shows who that is today and what is being voted on.');
+        li.push('This page names no person and gives no reason for anyone\'s decision.');
+        $('wd-src-l').innerHTML = li.map((x) => `<li>${x}</li>`).join(''); }
+    const getJson = (u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok ? r.json() : null)).catch(() => null);
+    async function load() { const d = await getJson(`${CORE}/contract-watch/tla-status.json?t=${Math.floor((S.now || Date.now()) / 3e5)}`); if (!d || !d.at) { S.failed = true; S.doc = null; render(); return; } S.doc = d; S.failed = false; render(); }
+    window.__wd = { S, REV, REV_DATE, load, render, timeline, perDay };
+    load();
+})();
+</script>
+<script>if (window.SiteFooter) SiteFooter.mount({ rev: '1.0.0', revDate: '2026-12-19', page: 'tla-wind-down' });</script>
+</body>
+</html>
